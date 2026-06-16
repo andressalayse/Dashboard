@@ -1,0 +1,2807 @@
+<template>
+
+    <div class="sala">
+        <div class="topbar">
+
+            <!-- CANTO SUPERIOR ESQUERDO: DATA E HORA LOCAL -->
+            <div class="topbar-relogio">
+                <div class="relogio-linha">
+                    <span class="relogio-icon-svg">📅</span>
+                    <span id="topo-data" class="relogio-valor-branco">26/05/2026</span>
+                </div>
+                <div class="relogio-linha">
+                    <span class="relogio-icon-svg">🕒</span>
+                    <span id="topo-hora" class="relogio-valor-branco">14:32:10</span>
+                </div>
+            </div>
+
+            <!-- BLOCO DE TÍTULOS (RIGOROSAMENTE CENTRALIZADO) -->
+            <div class="titulo-dashboard">
+                💡 ILUMINAÇÃO ADAPTATIVA
+                <div class="subtitulo">
+                    Controle Inteligente de Iluminação
+                </div>
+            </div>
+
+            <!-- BLOCO DO MODO ATUAL (TRANCADO NA DIREITA) -->
+            <div class="modo-box">
+                <div class="modo-label">
+                    FACULDADE DE TECNOLOGIA
+                </div>
+                <div class="modo-status">
+                    UNB
+                </div>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <div class="sala-visual">
+                <div class="mesa mesa3">
+
+                    <div class="mesa-title">
+                        Mesa 3
+                    </div>
+
+                    <div class="mesa-line"></div>
+
+                    <div class="lampadas-mesa">
+
+                        <div class="lampada-rgb ligada" :style="{ 
+                                        backgroundColor: `rgba(${mesa3_r}, ${mesa3_g}, ${mesa3_b}, ${brilhoMesa3 / 100})`,
+                                        boxShadow: `0 0 20px rgba(${mesa3_r}, ${mesa3_g}, ${mesa3_b}, ${brilhoMesa3 / 100})` 
+                                    }"></div>
+
+                        <div class="lampada-rgb ligada" :style="{ 
+                                        backgroundColor: `rgba(${mesa3_r}, ${mesa3_g}, ${mesa3_b}, ${brilhoMesa3 / 100})`,
+                                        boxShadow: `0 0 20px rgba(${mesa3_r}, ${mesa3_g}, ${mesa3_b}, ${brilhoMesa3 / 100})` 
+                                    }"></div>
+
+                    </div>
+
+                    <!-- ÁREA INFERIOR -->
+                    <div class="mesa-bottom">
+
+                        <!-- Luminosidade -->
+                        <div class="gauge-wrapper">
+
+                            <div class="gauge-title">
+                                LUMINOSIDADE
+                            </div>
+
+                            <div class="gauge">
+
+                                <div class="gauge-numbers">
+
+                                    <span class="n0">0</span>
+                                    <span class="n250">250</span>
+                                    <span class="n500">500</span>
+                                    <span class="n750">750</span>
+                                    <span class="n1000">1000</span>
+
+                                </div>
+
+                                <div class="needle"></div>
+
+                                <div class="gauge-inner">
+
+                                    <div class="gauge-value">
+                                        320
+                                    </div>
+
+                                    <div class="gauge-label">
+                                        LUX
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Presença -->
+                        <div class="presenca-box">
+
+                            <div class="presenca-title">
+                                PRESENÇA
+                            </div>
+
+                            <div class="presence-circle"
+                                :class="{ ativo: presencaMesa3 === 'PRESENÇA DETECTADA', inativo: presencaMesa3 === 'AUSENTE'}">
+
+                                <div class="presence-icon">
+                                    🧍
+                                </div>
+
+                            </div>
+
+                            <div class="presence-status"
+                                :style="{ color: presencaMesa3 === 'PRESENÇA DETECTADA' ? '#22c55e' : '#ef4444' }">
+                                {{ presencaMesa3 }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="mesa mesa1">
+                    <div class="mesa-title">
+                        Mesa 1
+                    </div>
+
+                    <div class="mesa-line"></div>
+
+                    <div class="lampadas-mesa">
+
+                        <div class="lampada-rgb ligada" :style="{ 
+                            backgroundColor: `rgba(${mesa1_r}, ${mesa1_g}, ${mesa1_b}, ${brilhoMesa1 / 100})`,
+                            boxShadow: `0 0 20px rgb(${mesa1_r}, ${mesa1_g}, ${mesa1_b}, ${brilhoMesa1 / 100})` 
+                        }"></div>
+
+                        <div class="lampada-rgb ligada" :style="{ 
+                            backgroundColor: `rgba(${mesa1_r}, ${mesa1_g}, ${mesa1_b}, ${brilhoMesa1 / 100})`,
+                            boxShadow: `0 0 20px rgb(${mesa1_r}, ${mesa1_g}, ${mesa1_b}, ${brilhoMesa1 / 100})` 
+                        }"></div>
+
+                    </div>
+
+                    <!-- ÁREA INFERIOR -->
+                    <div class="mesa-bottom">
+
+                        <!-- Luminosidade -->
+                        <div class="gauge-wrapper">
+
+                            <div class="gauge-title">
+                                LUMINOSIDADE
+                            </div>
+
+                            <div class="gauge">
+
+                                <div class="gauge-numbers">
+
+                                    <span class="n0">0</span>
+                                    <span class="n250">250</span>
+                                    <span class="n500">500</span>
+                                    <span class="n750">750</span>
+                                    <span class="n1000">1000</span>
+
+                                </div>
+
+                                <div class="needle"></div>
+
+                                <div class="gauge-inner">
+
+                                    <div class="gauge-value">
+                                        320
+                                    </div>
+
+                                    <div class="gauge-label">
+                                        LUX
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Presença -->
+                        <div class="presenca-box">
+
+                            <div class="presenca-title">
+                                PRESENÇA
+                            </div>
+
+                            <div class="presence-circle"
+                                :class="{ ativo: presencaMesa1 === 'PRESENÇA DETECTADA', inativo: presencaMesa1 === 'AUSENTE'}">
+
+                                <div class="presence-icon">
+                                    🧍
+                                </div>
+
+                            </div>
+
+                            <div class="presence-status"
+                                :style="{ color: presencaMesa1 === 'PRESENÇA DETECTADA' ? '#22c55e' : '#ef4444' }">
+                                {{ presencaMesa1 }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="corredor-central">
+
+                    <!-- SUPERIOR -->
+                    <div class="corredor-bloco">
+
+                        <!-- CRONÔMETRO -->
+                        <div class="timer-box">
+
+                            <div class="timer-label">
+                                TEMPO
+                            </div>
+
+                            <div class="timer-display">
+                                03:00
+                            </div>
+
+                        </div>
+
+                        <!-- LÂMPADA -->
+                        <div class="lampada-corredor ligada">
+
+                            <div class="haste"></div>
+
+                            <div class="corpo-luminaria"></div>
+
+                        </div>
+
+                        <!-- SENSOR -->
+                        <div class="sensor-corredor ativo"></div>
+
+                    </div>
+
+                    <!-- INFERIOR -->
+                    <div class="corredor-bloco">
+
+                        <<div class="lampada-corredor ligada inferior-lamp">
+
+                            <div class="haste"></div>
+
+                            <div class="corpo-luminaria"></div>
+
+                    </div>
+
+                    <div class="sensor-corredor ativo"></div>
+
+                </div>
+
+            </div>
+
+            <div class="mesa mesa4">
+                <div class="mesa-title">
+                    Mesa 4
+                </div>
+
+                <div class="mesa-line"></div>
+
+                <div class="lampadas-mesa">
+
+                    <div class="lampada-rgb ligada" :style="{ 
+                                                            backgroundColor: `rgba(${mesa4_r}, ${mesa4_g}, ${mesa4_b}, ${brilhoMesa4 / 100})`,
+                                                            boxShadow: `0 0 20px rgb(${mesa4_r}, ${mesa4_g}, ${mesa4_b}, ${brilhoMesa4 / 100})` 
+                                                        }"></div>
+
+                    <div class="lampada-rgb ligada" :style="{ 
+                                                            backgroundColor: `rgba(${mesa4_r}, ${mesa4_g}, ${mesa4_b}, ${brilhoMesa4 / 100})`,
+                                                            boxShadow: `0 0 20px rgb(${mesa4_r}, ${mesa4_g}, ${mesa4_b}, ${brilhoMesa4 / 100})`
+                                                        }"></div>
+
+                </div>
+
+                <!-- ÁREA INFERIOR -->
+                <div class="mesa-bottom">
+
+                    <!-- Luminosidade -->
+                    <div class="gauge-wrapper">
+
+                        <div class="gauge-title">
+                            LUMINOSIDADE
+                        </div>
+
+                        <div class="gauge">
+
+                            <div class="gauge-numbers">
+
+                                <span class="n0">0</span>
+                                <span class="n250">250</span>
+                                <span class="n500">500</span>
+                                <span class="n750">750</span>
+                                <span class="n1000">1000</span>
+
+                            </div>
+
+                            <div class="needle"></div>
+
+                            <div class="gauge-inner">
+
+                                <div class="gauge-value">
+                                    320
+                                </div>
+
+                                <div class="gauge-label">
+                                    LUX
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Presença -->
+                    <div class="presenca-box">
+
+                        <div class="presenca-title">
+                            PRESENÇA
+                        </div>
+
+                        <div class="presence-circle"
+                            :class="{ ativo: presencaMesa4 === 'PRESENÇA DETECTADA', inativo: presencaMesa4 === 'AUSENTE'}">
+
+                            <div class="presence-icon">
+                                🧍
+                            </div>
+
+                        </div>
+
+                        <div class="presence-status"
+                            :style="{ color: presencaMesa4 === 'PRESENÇA DETECTADA' ? '#22c55e' : '#ef4444' }">
+                            {{ presencaMesa4 }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="mesa mesa2">
+                <div class="mesa-title">
+                    Mesa 2
+                </div>
+
+                <div class="mesa-line"></div>
+
+                <div class="lampadas-mesa">
+
+                    <div class="lampada-rgb ligada" :style="{ 
+                            backgroundColor: `rgba(${mesa2_r}, ${mesa2_g}, ${mesa2_b}, ${brilhoMesa2 / 100})`,
+                            boxShadow: `0 0 20px rgb(${mesa2_r}, ${mesa2_g}, ${mesa2_b}, ${brilhoMesa2 / 100})` 
+                        }"></div>
+
+                    <div class="lampada-rgb ligada" :style="{ 
+                            backgroundColor: `rgba(${mesa2_r}, ${mesa2_g}, ${mesa2_b}, ${brilhoMesa2 / 100})`,
+                            boxShadow: `0 0 20px rgb(${mesa2_r}, ${mesa2_g}, ${mesa2_b}, ${brilhoMesa2 / 100})` 
+                        }"></div>
+
+                </div>
+
+                <!-- ÁREA INFERIOR -->
+                <div class="mesa-bottom">
+
+                    <!-- Luminosidade -->
+                    <div class="gauge-wrapper">
+
+                        <div class="gauge-title">
+                            LUMINOSIDADE
+                        </div>
+
+                        <div class="gauge">
+
+                            <div class="gauge-numbers">
+
+                                <span class="n0">0</span>
+                                <span class="n250">250</span>
+                                <span class="n500">500</span>
+                                <span class="n750">750</span>
+                                <span class="n1000">1000</span>
+
+                            </div>
+
+                            <div class="needle"></div>
+
+                            <div class="gauge-inner">
+
+                                <div class="gauge-value">
+                                    320
+                                </div>
+
+                                <div class="gauge-label">
+                                    LUX
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Presença -->
+                    <div class="presenca-box">
+
+                        <div class="presenca-title">
+                            PRESENÇA
+                        </div>
+
+                        <div class="presence-circle"
+                            :class="{ ativo: presencaMesa2 === 'PRESENÇA DETECTADA', inativo: presencaMesa2 === 'AUSENTE'}">
+
+                            <div class="presence-icon">
+                                🧍
+                            </div>
+
+                        </div>
+
+                        <div class="presence-status"
+                            :style="{ color: presencaMesa2 === 'PRESENÇA DETECTADA' ? '#22c55e' : '#ef4444' }">
+                            {{ presencaMesa2 }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="painel-lateral">
+
+        <!-- CONTROLE MESA 3 -->
+
+        <div class="controle-box">
+
+            <div class="controle-titulo">
+                MESA 3
+            </div>
+
+            <div class="controle-grid">
+
+                <!-- COLUNA ESQUERDA -->
+
+                <div class="coluna-esquerda">
+
+                    <!-- MODO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            MODO
+                        </div>
+
+                        <select class="modo-select">
+
+                            <option>
+                                Leitura (300-500 lux)
+                            </option>
+            
+                            <option>
+                                Tarefa prática (501-750 lux)
+                            </option>
+            
+                            <option>
+                                Personalizado
+                            </option>
+            
+                        </select>
+
+                    </div>
+
+                    <!-- PERSIANA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            PERSIANA
+                        </div>
+
+                        <div class="mensagem-box">
+
+                            Abrir Persiana
+
+                        </div>
+
+                    </div>
+
+                    <!-- BRILHO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            BRILHO DAS LÂMPADAS
+                        </div>
+
+                        <div class="brilho-container">
+
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                v-model="brilhoMesa3"
+                                class="brilho-slider"
+                            >
+
+                            <div class="brilho-valor">
+                                {{ brilhoMesa3 }}%
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DIREITA -->
+
+                <div class="coluna-direita">
+
+                    <!-- PRESENÇA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            STATUS
+                        </div>
+
+                        <div class="status-presenca ativo-status"
+                            :style="{ color: presencaMesa3 === 'PRESENÇA DETECTADA' ? '#22c55e': '#ef4444' }">
+                            {{ presencaMesa3 }}
+                        </div>
+
+                    </div>
+
+                    <!-- RGB -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            RGB
+                        </div>
+
+                        <div class="rgb-group">
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label r">
+                                    R
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa3_r"
+                                    class="rgb-slider vermelho"
+                                >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label g">
+                                    G
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa3_g"
+                                    class="rgb-slider verde"
+                                >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label b">
+                                    B
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa3_b"
+                                    class="rgb-slider azul"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CONTROLE MESA 1 -->
+        <div class="controle-box">
+
+            <div class="controle-titulo">
+                MESA 1
+            </div>
+
+            <div class="controle-grid">
+
+                <!-- COLUNA ESQUERDA -->
+
+                <div class="coluna-esquerda">
+
+                    <!-- MODO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            MODO
+                        </div>
+
+                        <select class="modo-select">
+
+                                    <option>
+                                        Leitura (300-500 lux)
+                                    </option>
+                    
+                                    <option>
+                                        Tarefa prática (501-750 lux)
+                                    </option>
+                    
+                                    <option>
+                                        Personalizado
+                                    </option>
+                    
+                                </select>
+
+                    </div>
+
+                    <!-- PERSIANA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            PERSIANA
+                        </div>
+
+                        <div class="mensagem-box">
+
+                            Abrir Persiana
+
+                        </div>
+
+                    </div>
+
+                    <!-- BRILHO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            BRILHO DAS LÂMPADAS
+                        </div>
+
+                        <div class="brilho-container">
+
+                            <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        v-model="brilhoMesa1"
+                                        class="brilho-slider"
+                                    >
+
+                            <div class="brilho-valor">
+                                {{ brilhoMesa1 }}%
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DIREITA -->
+
+                <div class="coluna-direita">
+
+                    <!-- PRESENÇA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            STATUS
+                        </div>
+
+                        <div class="status-presenca ativo-status"
+                            :style="{ color: presencaMesa1 === 'PRESENÇA DETECTADA' ? '#22c55e': '#ef4444' }">
+                            {{ presencaMesa1 }}
+                        </div>
+
+                    </div>
+
+                    <!-- RGB -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            RGB
+                        </div>
+
+                        <div class="rgb-group">
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label r">
+                                            R
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa1_r"
+                                            class="rgb-slider vermelho"
+                                        >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label g">
+                                            G
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa1_g"
+                                            class="rgb-slider verde"
+                                        >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label b">
+                                            B
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa1_b"
+                                            class="rgb-slider azul"
+                                        >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CONTROLE MESA 4 -->
+
+        <div class="controle-box">
+
+            <div class="controle-titulo">
+                MESA 4
+            </div>
+
+            <div class="controle-grid">
+
+                <!-- COLUNA ESQUERDA -->
+
+                <div class="coluna-esquerda">
+
+                    <!-- MODO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            MODO
+                        </div>
+
+                        <select class="modo-select">
+
+                            <option>
+                                Leitura (300-500 lux)
+                            </option>
+            
+                            <option>
+                                Tarefa prática (501-750 lux)
+                            </option>
+            
+                            <option>
+                                Personalizado
+                            </option>
+            
+                        </select>
+
+                    </div>
+
+                    <!-- PERSIANA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            PERSIANA
+                        </div>
+
+                        <div class="mensagem-box">
+
+                            Abrir Persiana
+
+                        </div>
+
+                    </div>
+
+                    <!-- BRILHO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            BRILHO DAS LÂMPADAS
+                        </div>
+
+                        <div class="brilho-container">
+
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                v-model="brilhoMesa4"
+                                class="brilho-slider"
+                            >
+
+                            <div class="brilho-valor">
+                                {{ brilhoMesa4 }}%
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DIREITA -->
+
+                <div class="coluna-direita">
+
+                    <!-- PRESENÇA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            STATUS
+                        </div>
+
+                        <div class="status-presenca ativo-status"
+                            :style="{ color: presencaMesa4 === 'PRESENÇA DETECTADA' ? '#22c55e': '#ef4444' }">
+                            {{ presencaMesa4 }}
+                        </div>
+
+                    </div>
+
+                    <!-- RGB -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            RGB
+                        </div>
+
+                        <div class="rgb-group">
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label r">
+                                    R
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa4_r"
+                                    class="rgb-slider vermelho"
+                                >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label g">
+                                    G
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa4_g"
+                                    class="rgb-slider verde"
+                                >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label b">
+                                    B
+                                </span>
+
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="255"
+                                    v-model.number="mesa4_b"
+                                    class="rgb-slider azul"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CONTROLE MESA 2 -->
+        <div class="controle-box">
+
+            <div class="controle-titulo">
+                MESA 2
+            </div>
+
+            <div class="controle-grid">
+
+                <!-- COLUNA ESQUERDA -->
+
+                <div class="coluna-esquerda">
+
+                    <!-- MODO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            MODO
+                        </div>
+
+                        <select class="modo-select">
+
+                                    <option>
+                                        Leitura (300-500 lux)
+                                    </option>
+                    
+                                    <option>
+                                        Tarefa prática (501-750 lux)
+                                    </option>
+                    
+                                    <option>
+                                        Personalizado
+                                    </option>
+                    
+                                </select>
+
+                    </div>
+
+                    <!-- PERSIANA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            PERSIANA
+                        </div>
+
+                        <div class="mensagem-box">
+
+                            Abrir Persiana
+
+                        </div>
+
+                    </div>
+
+                    <!-- BRILHO -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            BRILHO DAS LÂMPADAS
+                        </div>
+
+                        <div class="brilho-container">
+
+                            <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        v-model="brilhoMesa2"
+                                        class="brilho-slider"
+                                    >
+
+                            <div class="brilho-valor">
+                                {{ brilhoMesa2 }}%
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DIREITA -->
+
+                <div class="coluna-direita">
+
+                    <!-- PRESENÇA -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            STATUS
+                        </div>
+
+                        <div class="status-presenca ativo-status"
+                            :style="{ color: presencaMesa2 === 'PRESENÇA DETECTADA' ? '#22c55e': '#ef4444' }">
+                            {{ presencaMesa2 }}
+                        </div>
+
+                    </div>
+
+                    <!-- RGB -->
+
+                    <div class="bloco-controle">
+
+                        <div class="controle-label">
+                            RGB
+                        </div>
+
+                        <div class="rgb-group">
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label r">
+                                            R
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa2_r"
+                                            class="rgb-slider vermelho"
+                                        >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label g">
+                                            G
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa2_g"
+                                            class="rgb-slider verde"
+                                        >
+
+                            </div>
+
+                            <div class="rgb-item">
+
+                                <span class="rgb-label b">
+                                            B
+                                        </span>
+
+                                <input
+                                            type="range"
+                                            min="0"
+                                            max="255"
+                                            v-model.number="mesa2_b"
+                                            class="rgb-slider azul"
+                                        >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="secao-dados-rodape">
+
+        <div
+            style="font-size: 13px; font-weight: bold; color: #94a3b8; margin-bottom: 14px; letter-spacing: 0.5px; text-transform: uppercase;">
+            📊 Dados Gerais do Sistema
+        </div>
+
+        <div class="grid-principal">
+
+            <div class="bloco-dados-custom"
+                style="display: flex; flex-direction: column; justify-content: space-between; min-height: 220px;">
+                <div style="font-size: 11px; font-weight: bold; color: #94a3b8; margin-bottom: 10px;">⚡ POTÊNCIA
+                    INSTANTÂNEA
+                    CIRCUITO (W)</div>
+
+                <div style="width: 100%; flex-grow: 1; display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 350 150" style="width: 100%; height: auto; max-height: 180px;">
+                        <line x1="60" y1="20" x2="320" y2="20" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3" />
+                        <line x1="60" y1="55" x2="320" y2="55" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3" />
+                        <line x1="60" y1="90" x2="320" y2="90" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3" />
+                        <line x1="60" y1="125" x2="320" y2="125" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3" />
+
+                        <line x1="60" y1="10" x2="60" y2="125" stroke="#475569" stroke-width="1.5" />
+                        <line x1="60" y1="125" x2="330" y2="125" stroke="#475569" stroke-width="1.5" />
+
+                        <text x="10" y="24" fill="#64748b" font-size="10" font-weight="bold">144W</text>
+                        <text x="15" y="59" fill="#64748b" font-size="10" font-weight="bold">108W</text>
+                        <text x="15" y="94" fill="#64748b" font-size="10" font-weight="bold">72W</text>
+                        <text x="25" y="129" fill="#64748b" font-size="10" font-weight="bold">0W</text>
+
+                        <rect x="85" :y="barraCorredorY" width="50" :height="barraCorredorHeight" fill="#3b82f6"
+                            rx="5" />
+                        <text x="110" :y="barraCorredorY - 8" fill="#60a5fa" font-size="11" font-weight="black"
+                            text-anchor="middle">
+                            {{ potenciaCorredorExibida }}W
+                        </text>
+                        <text x="110" y="142" fill="#94a3b8" font-size="11" font-weight="bold"
+                            text-anchor="middle">Corredor</text>
+
+                        <rect x="215" :y="barraMesasY" width="50" :height="barraMesasHeight" fill="#10b981" rx="5" />
+                        <text x="240" :y="barraMesasY - 8" fill="#34d399" font-size="11" font-weight="black"
+                            text-anchor="middle">
+                            {{ Math.round(potenciaTotalMesasExibida) }}W
+                        </text>
+                        <text x="240" y="142" fill="#94a3b8" font-size="11" font-weight="bold"
+                            text-anchor="middle">Mesas</text>
+                    </svg>
+                </div>
+
+                <div
+                    style="border-top: 1px solid #1f2937; margin-top: 8px; padding-top: 8px; text-align: center; color: #94a3b8; font-size: 12px; font-weight: bold;">
+                    Soma Total da Carga: <span style="color: #3b82f6; font-size: 13px;">{{ potenciaTotalSala }} W</span>
+                </div>
+            </div>
+
+            <div class="bloco-dados-custom"
+                style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="font-size: 11px; font-weight: bold; color: #94a3b8; margin-bottom: 12px;">📊 CONSUMO
+                    INDIVIDUAL
+                    (MÁX REAL: 18W)</div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; justify-content: center;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: #cbd5e1; font-size: 12px; font-weight: bold; width: 50px;">Mesa 1</span>
+                        <div
+                            style="flex-grow: 1; background: #1f2937; height: 10px; border-radius: 6px; margin: 0 10px; overflow: hidden; border: 1px solid #374151;">
+                            <div class="progresso-barra-interna" :style="{
+                                     width: (parseFloat(potenciaMesa1)/36)*100 + '%',
+                                     backgroundColor:
+                                         potenciaMesa1 <= 12 ? '#22c55e' :
+                                         potenciaMesa1 <= 24 ? '#facc15' :
+                                         '#ef4444'
+                                 }" style="height: 100%; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <span style="color: #f3f4f6; font-family: monospace; font-size: 12px; font-weight: bold; width: 55px; text-align: right;">{{ potenciaMesa1 }}W</span>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: #cbd5e1; font-size: 12px; font-weight: bold; width: 50px;">Mesa 2</span>
+                        <div
+                            style="flex-grow: 1; background: #1f2937; height: 10px; border-radius: 6px; margin: 0 10px; overflow: hidden; border: 1px solid #374151;">
+                            <div class="progresso-barra-interna" :style="{
+                                     width: (parseFloat(potenciaMesa2)/36)*100 + '%',
+                                     backgroundColor:
+                                         potenciaMesa2 <= 12 ? '#22c55e' :
+                                         potenciaMesa2 <= 24 ? '#facc15' :
+                                         '#ef4444'
+                                 }" style="height: 100%; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <span style="color: #f3f4f6; font-family: monospace; font-size: 12px; font-weight: bold; width: 55px; text-align: right;">{{ potenciaMesa2 }}W</span>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: #cbd5e1; font-size: 12px; font-weight: bold; width: 50px;">Mesa 3</span>
+                        <div
+                            style="flex-grow: 1; background: #1f2937; height: 10px; border-radius: 6px; margin: 0 10px; overflow: hidden; border: 1px solid #374151;">
+                            <div class="progresso-barra-interna" :style="{
+                                     width: (parseFloat(potenciaMesa3)/36)*100 + '%',
+                                     backgroundColor:
+                                         potenciaMesa3 <= 12 ? '#22c55e' :
+                                         potenciaMesa3 <= 24 ? '#facc15' :
+                                         '#ef4444'
+                                 }" style="height: 100%; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <span style="color: #f3f4f6; font-family: monospace; font-size: 12px; font-weight: bold; width: 55px; text-align: right;">{{ potenciaMesa3 }}W</span>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: #cbd5e1; font-size: 12px; font-weight: bold; width: 50px;">Mesa 4</span>
+                        <div
+                            style="flex-grow: 1; background: #1f2937; height: 10px; border-radius: 6px; margin: 0 10px; overflow: hidden; border: 1px solid #374151;">
+                            <div class="progresso-barra-interna" :style="{
+                                     width: (parseFloat(potenciaMesa4)/36)*100 + '%',
+                                     backgroundColor:
+                                         potenciaMesa4 <= 12 ? '#22c55e' :
+                                         potenciaMesa4 <= 24 ? '#facc15' :
+                                         '#ef4444'
+                                 }" style="height: 100%; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <span style="color: #f3f4f6; font-family: monospace; font-size: 12px; font-weight: bold; width: 55px; text-align: right;">{{ potenciaMesa4 }}W</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="linha-cards-inferiores">
+
+            <div class="bloco-dados-custom"
+                style="display: flex; flex-direction: column; justify-content: center; height: 70px;">
+                <div style="font-size: 10px; font-weight: bold; color: #a1a1aa; letter-spacing: 0.5px;">🔋 ENERGIA
+                    CONSUMIDA
+                </div>
+                <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px;">
+                    <span style="font-size: 20px; font-weight: bold; color: #f59e0b; font-family: monospace;">
+                        {{ consumoKWh.toFixed(6) }}
+                    </span>
+                    <span style="color: #71717a; font-size: 11px; font-weight: bold;">kWh</span>
+                </div>
+            </div>
+
+            <div class="bloco-dados-custom"
+                style="display: flex; flex-direction: column; justify-content: center; height: 70px; border-left: 4px solid #a855f7 !important;">
+                <div
+                    style="font-size: 10px; font-weight: bold; color: #c084fc; margin-bottom: 2px; letter-spacing: 0.5px;">
+                    🪟 RECOMENDAÇÃO DE CONFORTO VISUAL</div>
+                <div style="color: #f1f5f9; font-size: 11px; line-height: 1.3; font-weight: bold;">
+                    Mesa
+                    <span style="color: #c084fc; font-weight: 900;">{{ msg.payload?.notificacao?.mesa_id || '3' }}</span>
+                    solicita
+                    <span style="color: #3b82f6; font-weight: 900;">{{ msg.payload?.notificacao?.modo_nome || 'Leitura' }}</span>.
+                    Ação: <span style="color: #f59e0b; font-weight: 900; background: rgba(245,158,11,0.15); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(245,158,11,0.3);">
+                        {{ msg.payload?.notificacao?.sugestao_acao || 'ABRIR PERSIANA' }}
+                    </span> para poupar energia.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
+
+<style>
+    .sala {
+        position: relative;
+        width: 1920px;
+        height: 1550px;
+        background: #111827;
+        border-radius: 20px;
+        overflow: visible;
+    }
+
+    /* mesas */
+    .mesa {
+        position: absolute;
+        width: 340px;
+        height: 430px;
+        overflow: hidden;
+        background: linear-gradient(145deg, rgba(2, 6, 23, 0.95), rgba(15, 23, 42, 0.95));
+        border: 3px solid #475569;
+        border-radius: 30px;
+        color: white;
+        padding: 25px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.05);
+        transition: 0.3s;
+    }
+
+    /* posições */
+    .mesa3 {
+        position: absolute;
+        top: 20px;
+        left: 60px;
+        border: 2px solid #ec4899;
+        box-shadow: 0 0 30px rgba(236, 72, 153, 0.5);
+    }
+
+    .mesa3 .mesa-title {
+        color: #ec4899;
+        text-shadow: 0 0 12px rgba(236, 72, 153, 0.7);
+    }
+
+    .mesa1 {
+        position: absolute;
+        top: 20px;
+        right: 60px;
+        border: 2px solid #3b82f6;
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+    }
+
+    .mesa1 .mesa-title {
+        color: #3b82f6;
+        text-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+    }
+
+    .mesa4 {
+        position: absolute;
+        top: 470px;
+        left: 60px;
+        border: 2px solid #22d3ee;
+        box-shadow: 0 0 30px rgba(34, 211, 238, 0.5);
+    }
+
+    .mesa4 .mesa-title {
+        color: #22d3ee;
+        text-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+    }
+
+    .mesa2 {
+        position: absolute;
+        top: 470px;
+        right: 60px;
+        border: 2px solid #facc15;
+        box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
+    }
+
+    .mesa2 .mesa-title {
+        color: #facc15;
+        text-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+    }
+
+    /* corredor */
+
+    .lampada {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 40px;
+    }
+
+    .superior {
+        top: 240px;
+    }
+
+    .inferior {
+        bottom: 330px;
+    }
+
+    /* sensor */
+    .sensor-central {
+        position: absolute;
+        top: 49%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #22c55e;
+        color: white;
+        padding: 20px 40px;
+        border-radius: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        z-index: 50;
+        box-shadow: 0 0 25px rgba(34, 197, 94, 0.5);
+    }
+
+    .mesa-title {
+        width: 100%;
+        text-align: center;
+        font-size: 34px;
+        font-weight: bold;
+        margin-top: 20px;
+        color: white;
+    }
+
+    /* LÂMPADAS RGB */
+    .lampadas-mesa {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .lampada-rgb {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: red;
+        box-shadow: 0 0 10px red, 0 0 20px red;
+    }
+
+    /* ligada */
+    .ligada {
+        background: #facc15;
+        box-shadow: 0 0 10px #fde047, 0 0 25px #fde047, 0 0 40px #fde047;
+    }
+
+    /* info */
+    .mesa-info {
+        margin-top: 25px;
+        text-align: center;
+        font-size: 22px;
+        color: #cbd5e1;
+    }
+
+    /* sensor */
+    .sensor-presenca {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 18px;
+        font-size: 20px;
+        font-weight: bold;
+        width: 85%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* presença detectada */
+    .ativo {
+        background: #14532d;
+        color: #4ade80;
+        border: 2px solid #22c55e;
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+    }
+
+    /* ausência */
+    .inativo {
+        background: #450a0a;
+        color: #f87171;
+        border: 2px solid #ef4444;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+
+    /* VELOCÍMETRO */
+    .gauge-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    .gauge {
+        width: 140px;
+        height: 70px;
+        border-top-left-radius: 140px;
+        border-top-right-radius: 140px;
+        background: conic-gradient(#22c55e 0deg, #84cc16 60deg, #eab308 120deg, #f97316 180deg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .gauge::before {
+        content: "";
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 110px;
+        height: 55px;
+        border-top-left-radius: 110px;
+        border-top-right-radius: 110px;
+        background: #0f172a;
+    }
+
+    .gauge-inner {
+        position: absolute;
+        width: 100%;
+        top: 25px;
+        text-align: center;
+        color: white;
+        z-index: 10;
+    }
+
+    .gauge-value {
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .gauge-label {
+        font-size: 16px;
+        color: #cbd5e1;
+    }
+
+    .topbar {
+        border-radius: 20px;
+        overflow: hidden;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        box-sizing: border-box;
+        padding: 15px 25px;
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .topbar-relogio {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        justify-self: start;
+    }
+
+    .relogio-linha {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .relogio-icon-svg {
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .relogio-valor-branco {
+        color: #ffffff !important;
+        font-size: 16px;
+        font-weight: bold;
+        font-family: sans-serif;
+        letter-spacing: 0.5px;
+    }
+
+    .titulo-dashboard {
+        color: white;
+        font-size: 36px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .subtitulo {
+        font-size: 20px;
+        color: #94a3b8;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: normal;
+    }
+
+    /* modo */
+    .modo-box {
+        justify-self: end;
+        text-align: right;
+    }
+
+    .modo-label {
+        color: #94a3b8;
+        font-size: 18px;
+    }
+
+    .modo-status {
+        color: #22c55e;
+        font-size: 34px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .icone-presenca {
+        font-size: 32px;
+        margin-right: 10px;
+    }
+
+    .texto-presenca {
+        font-size: 18px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .mesa-line {
+        width: 70%;
+        height: 2px;
+        margin: 15px auto 20px auto;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+        border-radius: 10px;
+    }
+
+    .gauge-wrapper {
+        width: 58%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .gauge-title {
+        color: #cbd5e1;
+        font-size: 16px;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+
+    .gauge {
+        position: relative;
+        width: 170px;
+        height: 90px;
+        border-top-left-radius: 170px;
+        border-top-right-radius: 170px;
+        background: conic-gradient(#22c55e 0deg, #84cc16 70deg, #eab308 120deg, #f97316 160deg, #ef4444 180deg);
+        overflow: hidden;
+    }
+
+    .gauge::before {
+        content: "";
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 140px;
+        height: 70px;
+        border-top-left-radius: 140px;
+        border-top-right-radius: 140px;
+        background: #0f172a;
+    }
+
+    .needle {
+        position: absolute;
+        width: 4px;
+        height: 65px;
+        background: #60a5fa;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%) rotate(-40deg);
+        transform-origin: bottom center;
+        border-radius: 10px;
+        z-index: 10;
+        box-shadow: 0 0 10px #60a5fa;
+    }
+
+    .gauge-numbers span {
+        position: absolute;
+        color: white;
+        font-size: 11px;
+        z-index: 20;
+    }
+
+    .n0 {
+        bottom: 5px;
+        left: 5px;
+    }
+
+    .n250 {
+        bottom: 50px;
+        left: 15px;
+    }
+
+    .n500 {
+        top: 5px;
+        left: 72px;
+    }
+
+    .n750 {
+        bottom: 50px;
+        right: 15px;
+    }
+
+    .n1000 {
+        bottom: 5px;
+        right: 0px;
+    }
+
+    .presenca-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 40%;
+    }
+
+    .presenca-title {
+        color: #cbd5e1;
+        font-size: 16px;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+    }
+
+    .presence-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+        margin-bottom: 12px;
+    }
+
+    /* VERDE */
+    .presence-circle.ativo {
+        background:
+            radial-gradient(circle,
+                rgba(34, 197, 94, 0.35),
+                rgba(34, 197, 94, 0.1));
+
+        border: 3px solid #22c55e;
+
+        box-shadow:
+            0 0 25px rgba(34, 197, 94, 0.7);
+    }
+
+    /* VERMELHO */
+    .presence-circle.inativo {
+        background:
+            radial-gradient(circle,
+                rgba(239, 68, 68, 0.35),
+                rgba(239, 68, 68, 0.1));
+
+        border: 3px solid #ef4444;
+
+        box-shadow:
+            0 0 25px rgba(239, 68, 68, 0.7);
+    }
+
+    /* ÍCONE */
+    .presence-icon {
+        font-size: 42px;
+        color: white;
+    }
+
+    /* STATUS */
+    .presence-status {
+        text-align: center;
+        font-size: 15px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        line-height: 1.3;
+    }
+
+    /* TEXTO VERDE */
+    .presence-circle.ativo+.presence-status {
+        color: #22c55e;
+    }
+
+    /* TEXTO VERMELHO */
+    .presence-circle.inativo+.presence-status {
+        color: #ef4444;
+    }
+
+    /* ÁREA INFERIOR */
+    .mesa-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 25px;
+    }
+
+    /* VELOCÍMETRO */
+    .gauge-wrapper {
+        width: 58%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* PRESENÇA */
+    .presenca-box {
+        width: 38%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sala-visual {
+        position: relative;
+        width: 1050px;
+        /*height: 920px;*/
+        height: 920px;
+
+        margin-top: 20px;
+        margin-left: 20px;
+
+        border-radius: 35px;
+
+        background:
+            linear-gradient(145deg,
+                rgba(15, 23, 42, 0.95),
+                rgba(2, 6, 23, 0.95));
+
+        border:
+            2px solid rgba(255, 255, 255, 0.08);
+
+        box-shadow:
+            0 0 40px rgba(0, 0, 0, 0.6);
+
+        overflow: visible;
+    }
+
+    .corredor-central {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 650px;
+        z-index: 30;
+    }
+
+    .corredor-bloco {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+    }
+
+    /* BLOCO INFERIOR */
+    .corredor-bloco:last-child {
+        margin-top: 200px;
+    }
+
+    .lampada-corredor {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 42px;
+        transition: 0.3s;
+    }
+
+    .lampada-corredor.ligada {
+        background:
+            radial-gradient(circle,
+                rgba(250, 204, 21, 0.35),
+                rgba(250, 204, 21, 0.1));
+
+        border: 3px solid #fde047;
+
+        box-shadow:
+            0 0 35px rgba(250, 204, 21, 0.7);
+    }
+
+    .lampada-corredor.desligada {
+        background:
+            radial-gradient(circle,
+                rgba(71, 85, 105, 0.3),
+                rgba(30, 41, 59, 0.1));
+
+        border: 3px solid #475569;
+        opacity: 0.5;
+    }
+
+    .sensor-corredor {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+    .sensor-corredor.ativo {
+        background: #22c55e;
+        box-shadow:
+            0 0 20px rgba(34, 197, 94, 0.8);
+    }
+
+    .sensor-corredor.inativo {
+        background: #ef4444;
+        box-shadow:
+            0 0 20px rgba(239, 68, 68, 0.8);
+    }
+
+    .lampada-corredor {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        transition: 0.3s;
+    }
+
+    .haste {
+        width: 4px;
+        height: 35px;
+        background: #94a3b8;
+        border-radius: 10px;
+    }
+
+    .corpo-luminaria {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+    .ligada .corpo-luminaria {
+        background:
+            radial-gradient(circle,
+                rgba(250, 204, 21, 0.95),
+                rgba(250, 204, 21, 0.25));
+
+        border: 3px solid #fde047;
+
+        box-shadow:
+            0 0 25px rgba(250, 204, 21, 0.8),
+            0 0 50px rgba(250, 204, 21, 0.5);
+    }
+
+    .desligada .corpo-luminaria {
+        background:
+            radial-gradient(circle,
+                rgba(71, 85, 105, 0.7),
+                rgba(30, 41, 59, 0.2));
+
+        border: 3px solid #475569;
+        opacity: 0.6;
+    }
+
+    /* LÂMPADA INFERIOR */
+
+    .inferior-lamp {
+        justify-content: flex-end;
+    }
+
+    /* SUPERIOR */
+    .corredor-bloco:first-child {
+        top: 0px;
+    }
+
+    /* INFERIOR */
+    .corredor-bloco:last-child {
+        bottom: 40px;
+    }
+
+    .painel-lateral {
+        position: absolute;
+
+        top: 140px;
+        right: 20px;
+
+        /*width: 820px;*/
+        width: 800px;
+        height: 920px;
+
+        padding: 20px;
+        box-sizing: border-box;
+
+        border-radius: 35px;
+
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+
+        border: 2px solid rgba(255, 255, 255, 0.08);
+
+        /*box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);*/
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.05);
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 22px;
+    }
+
+    /* BOX */
+    .controle-box {
+        background: linear-gradient(145deg, rgba(2, 6, 23, 0.95), rgba(15, 23, 42, 0.95));
+
+        border: 1px solid rgba(255, 255, 255, 0.08);
+
+        border-radius: 28px;
+
+        padding: 22px;
+
+        color: white;
+
+        min-height: 330px;
+
+        box-sizing: border-box;
+
+        /*box-shadow: 0 0 30px rgba(0, 0, 0, 0.45);*/
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.05);
+
+        transition: 0.3s;
+    }
+
+    /* TÍTULO */
+    .controle-titulo {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #60a5fa;
+        letter-spacing: 1px;
+    }
+
+    .controle-box:nth-child(2) {
+        border: 2px solid #3b82f6;
+
+        box-shadow:
+            0 0 15px rgba(59, 130, 246, .25),
+            0 0 35px rgba(59, 130, 246, .35);
+    }
+
+    .controle-box:nth-child(4) {
+        border: 2px solid #facc15;
+
+        box-shadow:
+            0 0 15px rgba(250, 204, 21, .25),
+            0 0 35px rgba(250, 204, 21, .35);
+    }
+
+    .controle-box:nth-child(1) {
+        border: 2px solid #ec4899;
+
+        box-shadow:
+            0 0 15px rgba(236, 72, 153, .25),
+            0 0 35px rgba(236, 72, 153, .35);
+    }
+
+    .controle-box:nth-child(3) {
+        border: 2px solid #22d3ee;
+
+        box-shadow:
+            0 0 15px rgba(34, 211, 238, .25),
+            0 0 35px rgba(34, 211, 238, .35);
+    }
+
+    .controle-box:nth-child(2) .controle-titulo {
+        color: #3b82f6;
+        text-shadow: 0 0 10px rgba(59, 130, 246, .7);
+    }
+
+    .controle-box:nth-child(4) .controle-titulo {
+        color: #facc15;
+        text-shadow: 0 0 10px rgba(250, 204, 21, .7);
+    }
+
+    .controle-box:nth-child(1) .controle-titulo {
+        color: #ec4899;
+        text-shadow: 0 0 10px rgba(236, 72, 153, .7);
+    }
+
+    .controle-box:nth-child(3) .controle-titulo {
+        color: #22d3ee;
+        text-shadow: 0 0 10px rgba(34, 211, 238, .7);
+    }
+
+    /* ITEM */
+    .controle-item {
+        margin-bottom: 14px;
+        font-size: 18px;
+        color: #cbd5e1;
+    }
+
+    /* STATUS */
+    .status-on {
+        color: #22c55e;
+        font-weight: bold;
+    }
+
+    .status-off {
+        color: #ef4444;
+        font-weight: bold;
+    }
+
+    /* GRID CONTROLE */
+    .controle-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .coluna-esquerda,
+    .coluna-direita {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .bloco-controle {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .controle-label {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+        font-weight: bold;
+    }
+
+    /* SELECT MODO */
+    .modo-select {
+        width: 100%;
+        padding: 14px;
+        border-radius: 15px;
+        background: #1e293b;
+        color: white;
+        border: none;
+        font-size: 15px;
+    }
+
+    /* OPÇÕES */
+    .modo-select option {
+        background: #0f172a;
+        color: white;
+    }
+
+    /* BRILHO */
+    .brilho-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .brilho-slider {
+        width: 100%;
+        appearance: none;
+        height: 10px;
+        border-radius: 10px;
+        outline: none;
+
+        background: linear-gradient(90deg, #1e293b, #facc15);
+    }
+
+    .brilho-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+
+        box-shadow:
+            0 0 15px rgba(255, 255, 255, 0.8);
+    }
+
+    .brilho-valor {
+        text-align: center;
+        color: #facc15;
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+    .rgb-slider {
+        width: 100%;
+        appearance: none;
+        height: 6px;
+        border-radius: 10px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    /* THUMB */
+    .rgb-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        border: none;
+        cursor: pointer;
+
+        box-shadow:
+            0 0 10px rgba(255, 255, 255, 0.9);
+    }
+
+    /* FIREFOX */
+    .rgb-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    /* VERMELHO */
+    .rgb-slider.vermelho {
+        background:
+            linear-gradient(90deg,
+                #2b0a0a,
+                #ff2d2d);
+    }
+
+    /* VERDE */
+    .rgb-slider.verde {
+        background:
+            linear-gradient(90deg,
+                #052e16,
+                #22c55e);
+    }
+
+    /* AZUL */
+    .rgb-slider.azul {
+        background:
+            linear-gradient(90deg,
+                #0c1b3a,
+                #3b82f6);
+    }
+
+    /* CRONÔMETRO DO CORREDOR */
+
+    .timer-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 90px;
+        padding: 10px 12px;
+        border-radius: 18px;
+
+        background:
+            linear-gradient(145deg,
+                rgba(15, 23, 42, 0.95),
+                rgba(2, 6, 23, 0.95));
+
+        border:
+            1px solid rgba(255, 255, 255, 0.08);
+
+        box-shadow:
+            0 0 20px rgba(0, 0, 0, 0.45);
+
+        margin-top: 8px;
+    }
+
+    .timer-label {
+        font-size: 11px;
+        color: #94a3b8;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .timer-display {
+        font-size: 22px;
+        font-weight: bold;
+        color: #facc15;
+        font-family: monospace;
+
+        text-shadow:
+            0 0 10px rgba(250, 204, 21, 0.7);
+    }
+
+    /* MESA 1 */
+    .controle-box:nth-child(1) {
+        border: 2px solid #3b82f6;
+
+        box-shadow:
+            0 0 30px rgba(59, 130, 246, 0.35);
+    }
+
+    /* MESA 2 */
+    .controle-box:nth-child(2) {
+        border: 2px solid #facc15;
+
+        box-shadow:
+            0 0 30px rgba(250, 204, 21, 0.35);
+    }
+
+    /* MESA 3 */
+    .controle-box:nth-child(3) {
+        border: 2px solid #ec4899;
+
+        box-shadow:
+            0 0 30px rgba(236, 72, 153, 0.35);
+    }
+
+    /* MESA 4 */
+    .controle-box:nth-child(4) {
+        border: 2px solid #22d3ee;
+
+        box-shadow:
+            0 0 30px rgba(34, 211, 238, 0.35);
+    }
+
+    .dados-gerais {
+        width: 100%;
+        max-width: 100%;
+        display: grid;
+        /* Divide a tela exatamente em 3 fatias iguais e proíbe que os filhos expandam a largura */
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        box-sizing: border-box;
+        margin-top: auto;
+        position: absolute;
+
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        border-radius: 30px;
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .bloco-dados {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 18px 22px;
+        box-sizing: border-box;
+        height: 190px !important;
+        /* Define uma altura visivelmente maior para o card */
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        overflow: visible !important;
+    }
+
+    .bloco-dados nr-dashboard-chart,
+    .bloco-dados .nr-dashboard-chart,
+    .bloco-dados svg,
+    .bloco-dados rect,
+    .bloco-dados .rickshaw_graph {
+        width: 100% !important;
+        height: 130px !important;
+        /* Força o desenho do gráfico e suas coordenadas a esticarem para baixo */
+    }
+
+    .dados-titulo-destaque {
+        font-size: 11px;
+        font-weight: bold;
+        color: #e2e8f0;
+        /* Tom cinza brilhante de alta leitura */
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .grid-principal {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 16px;
+        width: 100%;
+        margin-bottom: 16px;
+    }
+
+    .bloco-dados-custom {
+        background: #111827 !important;
+        border: 1px solid #1f2937 !important;
+        border-radius: 12px !important;
+        padding: 16px !important;
+        box-sizing: border-box;
+    }
+
+    .linha-cards-inferiores {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 16px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Força animações suaves nas barras */
+    rect,
+    .progresso-barra-interna {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .grafico-linha-svg-largo {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 105px;
+        background: rgba(10, 15, 30, 0.8);
+        border-radius: 12px;
+        padding: 6px;
+
+    }
+
+    .mesa-label-branca {
+        color: #ffffff !important;
+        /* Branco puro com contraste total */
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .mesa-kwh-destaque {
+        font-size: 13px;
+        font-weight: bold;
+        color: #38bdf8;
+        /* Azul cyan vívido */
+        text-align: right;
+    }
+
+    .kwh-unit-clara {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    /* --- AJUSTES DO GRÁFICO CARTESIANO X/Y --- */
+    .svg-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 2px 0;
+    }
+
+    .grafico-linha-svg {
+        width: 100%;
+        height: 100%;
+        max-height: 95px;
+        background: rgba(10, 15, 30, 0.7);
+        /* Fundo interno do gráfico mais denso */
+        border-radius: 12px;
+        padding: 5px;
+
+        flex: 1;
+        /* Faz o container interno do gráfico esticar */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mini-timestamp-claro {
+        font-size: 11px;
+        color: #94a3b8;
+        /* Texto do relógio mais claro */
+        font-family: monospace;
+    }
+
+    /* --- GRÁFICO LINEAR DE BARRAS HIERÁRQUICO --- */
+
+    .grafico-mesas {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 15px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        /* Espalha as linhas de forma simétrica */
+    }
+
+    .grafico-titulo {
+        font-size: 11px;
+        font-weight: bold;
+        color: #64748b;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+    }
+
+    /* O CORAÇÃO DO ALINHAMENTO: Coloca os 3 elementos na mesma linha sem quebrar */
+    .mesa-consumo-item {
+        display: grid;
+        grid-template-columns: 60px 1fr 45px;
+        align-items: center;
+        gap: 12px;
+        height: 26px;
+    }
+
+    .mesa-label-branca {
+        color: #ffffff !important;
+        /* Branco puro de alta intensidade */
+        font-size: 13.5px;
+        font-weight: 800;
+    }
+
+    .barra-bg {
+        width: 100%;
+        height: 7px;
+        background: #1e293b;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .barra-consumo {
+        height: 100%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #ef4444 100%);
+        transition: 0.3s;
+    }
+
+    .mesa-kwh-destaque {
+        font-size: 13.5px;
+        font-weight: bold;
+        color: #38bdf8;
+        text-align: right;
+    }
+
+    .kwh-unit-clara {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    /* --- BLOCO 2: LABELS E VALORES DE CONSUMO TOTAL E TEMPO --- */
+    .svg-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 2px 0;
+    }
+
+    .grafico-linha-svg {
+        width: 100%;
+        height: 100%;
+        max-height: 95px;
+        background: rgba(10, 15, 30, 0.7);
+        border-radius: 12px;
+        padding: 5px;
+    }
+
+    .rodape-linha-dados {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        margin-top: 5px;
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        padding-top: 6px;
+    }
+
+    .mini-metrica-acumulada {
+        font-size: 12px;
+        font-weight: bold;
+        color: #94a3b8;
+    }
+
+    .destaque-verde {
+        color: #22c55e;
+        font-size: 13px;
+    }
+
+    .mini-timestamp-claro {
+        font-size: 11px;
+        color: #94a3b8;
+        font-family: monospace;
+    }
+
+    /* --- CONFIGURAÇÕES DO BLOCO 3 (PERSIANA AMPLIADA) --- */
+    .card-notificacao-conforto {
+        justify-content: flex-start;
+    }
+
+    .mensagem-persiana-expandida {
+        font-size: 13px;
+        /* Fonte maior para fácil leitura pelo usuário */
+        line-height: 1.5;
+        color: #cbd5e1;
+        text-align: left;
+        margin-top: 12px;
+    }
+
+    .destaque-texto {
+        color: #ffffff;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+
+    .acao-texto {
+        color: #facc15;
+        font-weight: 800;
+        text-decoration: underline;
+    }
+
+    /* Rodapés informativos internos */
+    .rodape-linha-dados {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 6px;
+    }
+
+    .mini-metrica-acumulada {
+        font-size: 12px;
+        font-weight: bold;
+        color: #94a3b8;
+    }
+
+    .destaque-verde {
+        color: #22c55e;
+        font-size: 14px;
+    }
+
+    .mini-timestamp-claro {
+        font-size: 11px;
+        color: #94a3b8;
+        font-family: monospace;
+    }
+
+    .secao-dados-rodape {
+        width: 100% !important;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #e2e8f0;
+    }
+
+    .box-titulo-dados-gerais {
+        width: 100%;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 10px 20px;
+        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        box-sizing: border-box;
+    }
+
+    .dados-gerais-layout {
+        width: 100%;
+        max-width: 100%;
+        display: grid;
+        grid-template-columns: 1.6fr 1.1fr 1.3fr;
+        gap: 20px;
+        box-sizing: border-box;
+        margin-top: 10px;
+    }
+</style>
+
+<script>
+    export default {
+        data() {
+            return {//inici as lâmpadas no máximo
+                brilhoMesa1: 100,
+                brilhoMesa2: 100,
+                brilhoMesa3: 100,
+                brilhoMesa4: 100,
+
+                presencaMesa1: 'AUSENTE',
+                corPresencaMesa1: 'red',
+                presencaMesa2: 'AUSENTE',
+                corPresencaMesa2: 'red',
+                presencaMesa3: 'AUSENTE',
+                corPresencaMesa3: 'red',
+                presencaMesa4: 'AUSENTE',
+                corPresencaMesa4: 'red',
+                
+                mesa1_r: 255, mesa1_g: 180, mesa1_b: 120,
+                mesa2_r: 255, mesa2_g: 255, mesa2_b: 255,
+                mesa3_r: 255, mesa3_g: 255, mesa3_b: 255,
+                mesa4_r: 255, mesa4_g: 255, mesa4_b: 255,
+                
+                corredorLigado: true, 
+                relogioTimer: null,
+                
+                // Variável que guarda a integração de energia acumulada
+                consumoKWh: 0.000000
+            }
+        },
+        
+        mounted() {
+            this.executarCicloSegundo();
+            // O timer de 1s agora roda o relógio e acumula o consumo de energia
+            this.relogioTimer = setInterval(() => {
+                this.executarCicloSegundo();
+            }, 1000);
+
+            this.$socket.on('msg-input:' + this.id, (msg) => {
+            
+                console.log("MENSAGEM RECEBIDA:", msg);
+                
+                if(msg.topic === "mesa1/pessoa"){
+                    this.presencaMesa1 = msg.payload;
+                }
+                
+                if(msg.topic === "mesa2/pessoa"){
+                    this.presencaMesa2 = msg.payload;
+                }
+                
+                if(msg.topic === "mesa3/pessoa"){
+                    this.presencaMesa3 = msg.payload;
+                }
+                
+                if(msg.topic === "mesa4/pessoa"){
+                    this.presencaMesa4 = msg.payload;
+                }
+                
+            });
+        },
+        
+        beforeDestroy() {
+            if (this.relogioTimer) clearInterval(this.relogioTimer);
+        },
+        
+        methods: {
+            executarCicloSegundo() {
+                // 1. Atualiza relógio do topo
+                const agora = new Date();
+                const dia = String(agora.getDate()).padStart(2, '0');
+                const mes = String(agora.getMonth() + 1).padStart(2, '0');
+                const ano = agora.getFullYear();
+                const horas = String(agora.getHours()).padStart(2, '0');
+                const minutos = String(agora.getMinutes()).padStart(2, '0');
+                const segundos = String(agora.getSeconds()).padStart(2, '0');
+                
+                const elementoData = document.getElementById('topo-data');
+                const elementoHora = document.getElementById('topo-hora');
+                
+                if (elementoData) elementoData.textContent = `${dia}/${mes}/${ano}`;
+                if (elementoHora) elementoHora.textContent = `${horas}:${minutos}:${segundos}`;
+                
+                // 2. Integração Matemática da Energia (Somatório Contínuo dE = P * dt)
+                const potenciaAtual = parseFloat(this.potenciaTotalSala) || 0;
+                // Soma a potência desse segundo convertida para kWh
+                this.consumoKWh += (potenciaAtual / 3600000);
+            },
+            zerarKWh() {
+                this.consumoKWh = 0;
+            }
+        },
+
+        computed: {
+            corredorPermiteMesas() {
+                // Se o corredor estiver explicitamente desligado, nenhuma mesa consome energia
+                return this.corredorLigado !== false && this.corredorLigado !== 0;
+            },
+            potenciaMesa1() {
+                if (!this.corredorPermiteMesas || !this.brilhoMesa1 || Number(this.brilhoMesa1) <= 1) return "0.00";
+                return ((Number(this.brilhoMesa1) / 100) * 36).toFixed(2);
+            },
+            potenciaMesa2() {
+                if (!this.corredorPermiteMesas || !this.brilhoMesa2 || Number(this.brilhoMesa2) <= 1) return "0.00";
+                return ((Number(this.brilhoMesa2) / 100) * 36).toFixed(2);
+            },
+            potenciaMesa3() {
+                if (!this.corredorPermiteMesas || !this.brilhoMesa3 || Number(this.brilhoMesa3) <= 1) return "0.00";
+                return ((Number(this.brilhoMesa3) / 100) * 36).toFixed(2);
+            },
+            potenciaMesa4() {
+                if (!this.corredorPermiteMesas || !this.brilhoMesa4 || Number(this.brilhoMesa4) <= 1) return "0.00";
+                return ((Number(this.brilhoMesa4) / 100) * 36).toFixed(2);
+            },
+            potenciaCorredorExibida() {
+                // Garante que se estiver desligado o valor seja rigorosamente zero
+                return (this.corredorLigado && this.corredorLigado !== 'false') ? 80.00 : 0.00;
+            },
+            potenciaTotalMesasExibida() {
+                const m1 = parseFloat(this.potenciaMesa1) || 0;
+                const m2 = parseFloat(this.potenciaMesa2) || 0;
+                const m3 = parseFloat(this.potenciaMesa3) || 0;
+                const m4 = parseFloat(this.potenciaMesa4) || 0;
+                const soma = m1 + m2 + m3 + m4;
+                // Filtro de segurança: se a soma for insignificante, zera o lixo de memória
+                return soma < 0.1 ? "0.00" : soma.toFixed(2);
+            },
+            potenciaTotalSala() {
+                const totalMesas = parseFloat(this.potenciaTotalMesasExibida) || 0;
+                const totalCorredor = parseFloat(this.potenciaCorredorExibida) || 0;
+                return (totalMesas + totalCorredor).toFixed(2);
+            },
+
+            // --- ESCALA DO GRAFICO SVG ---
+            barraCorredorHeight() {
+                const potencia = parseFloat(this.potenciaCorredorExibida) || 0;
+                return Math.max((potencia / 144) * 105, 0);
+            },
+            barraCorredorY() {
+                return 125 - this.barraCorredorHeight;
+            },
+            barraMesasHeight() {
+                const potencia = parseFloat(this.potenciaTotalMesasExibida) || 0;
+                return Math.max((potencia / 144) * 105, 0);
+            },
+            barraMesasY() {
+                return 125 - this.barraMesasHeight;
+            }
+        }
+    }
+</script>
