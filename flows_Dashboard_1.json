@@ -1,0 +1,3645 @@
+[
+    {
+        "id": "7d297ab55ff510fd",
+        "type": "tab",
+        "label": "Dashboard Sensores Mesas",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "094aeb592f6e40f9",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Sensor de Movimento",
+        "topic": "ambiente/movimento",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 40,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "5cc62a8693efad3e",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "69e58a0db25db3ad",
+        "name": "Sensor de Movimento",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilos base para a caixa indicadora */\n    .indicator-box {\n        padding: 8px;\n        border-radius: 4px;\n        text-align: center;\n        font-weight: bold;\n        color: white;\n        min-width: 200px;\n        /* Usamos flexbox para alinhar todos os elementos */\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);\n    }\n\n    /* Classe para Movimento Detectado (Verde) */\n    .detected {\n        background-color: #4CAF50;\n        /* Verde */\n    }\n\n    /* Classe para Sem Movimento / Sem Dados (Vermelho) */\n    .not-detected {\n        background-color: #F44336;\n        /* Vermelho */\n    }\n\n    /* Cor dos ícones de lâmpada */\n    .lamp-on {\n        /* Amarelo/verde para simular luz acesa */\n        color: yellow;\n        text-shadow: 0 0 5px rgba(255, 255, 0, 0.8);\n    }\n\n    .lamp-off {\n        color: #BDBDBD;\n        /* Cinza para apagado */\n    }\n\n    /* Espaçamento dos ícones */\n    #status-icon-text i {\n        margin-right: 5px;\n    }\n\n    #lamp-icons {\n        /* Garante que os ícones fiquem na direita */\n        margin-left: auto;\n    }\n</style>\n\n<div id=\"movimento-pir-status\">\n    <div id=\"status-icon-text\"></div>\n    <div id=\"lamp-icons\"></div>\n</div>\n\n<script>\n    (function(scope) {\n        let statusBox = document.getElementById('movimento-pir-status');\n        let statusText = document.getElementById('status-icon-text');\n        let lampIcons = document.getElementById('lamp-icons');\n\n        // Monitora as mensagens recebidas\n        scope.$watch('msg', function(msg) {\n            let is_detected = false;\n            \n            if (msg && msg.payload !== null && msg.payload !== undefined) {\n                let value = parseInt(msg.payload);\n                is_detected = (value === 1);\n            }\n\n            let display_text;\n            let icon_class;\n            let lamp_class;\n\n            if (is_detected) {\n                display_text = \"Movimento Detectado\";\n                icon_class = \"detected\";\n                lamp_class = \"lamp-on\"; // Define as lâmpadas como acesas\n            } else {\n                display_text = \"Nenhum Movimento Detectado\";\n                icon_class = \"not-detected\";\n                lamp_class = \"lamp-off\"; // Define as lâmpadas como apagadas\n            }\n            \n            // 1. Atualiza a visualização principal (cor de fundo)\n            statusBox.className = 'indicator-box ' + icon_class;\n            \n            // 2. Atualiza o texto e o ícone de status (fa-square)\n            statusText.innerHTML = '<i class=\"fa fa-square\"></i> ' + display_text;\n            \n            // 3. Renderiza os ícones das lâmpadas (usando fa-flash)\n            // Usamos fa-flash como ícone robusto para simular as lâmpadas do corredor\n            //lampIcons.innerHTML = `<i class=\"fa fa-flash ${lamp_class}\"></i> <i class=\"fa fa-flash ${lamp_class}\"></i>`;\n            lampIcons.innerHTML = `<i class=\"fa fa-lightbulb-o ${lamp_class}\"></i> <i class=\"fa fa-lightbulb-o ${lamp_class}\"></i>`;\n        });\n    })(scope);\n</script>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 740,
+        "y": 100,
+        "wires": [
+            [
+                "cf097926633fbb14"
+            ]
+        ]
+    },
+    {
+        "id": "cf097926633fbb14",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "49574a59a6b18837",
+        "name": "Lâmpadas Corredor",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilo para o container que agrupa os círculos */\n    .lamp-group {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 5px;\n    }\n\n    /* Estilo para o círculo da lâmpada (Circunferência) */\n    .lamp-circle {\n        height: 80px;\n        /* Tamanho do círculo */\n        width: 80px;\n        border-radius: 50%;\n        /* Torna o elemento um círculo */\n        margin: 0 5px;\n        transition: background-color 0.3s, box-shadow 0.3s;\n        border: 1px solid #9E9E9E;\n        /* Borda para visibilidade quando apagado */\n    }\n\n    /* Cor do círculo quando ACESO (Branco) */\n    .lamp-on {\n        background-color: #FFFFFF;\n        box-shadow: 0 0 10px #FFFFFF;\n        border-color: #FFFFFF;\n    }\n\n    /* Cor do círculo quando APAGADO (Cinza) */\n    .lamp-off {\n        background-color: #BDBDBD;\n        /* Cinza claro */\n        box-shadow: none;\n    }\n</style>\n\n<div id=\"corredor-lamps\" class=\"lamp-group\">\n</div>\n\n<script>\n    (function(scope) {\n        let lampContainer = document.getElementById('corredor-lamps');\n\n        // Monitora as mensagens recebidas\n        scope.$watch('msg', function(msg) {\n            let is_detected = false;\n            \n            if (msg && msg.payload !== null && msg.payload !== undefined) {\n                // O sensor envia '0' ou '1'.\n                let value = parseInt(msg.payload);\n                is_detected = (value === 1);\n            }\n\n            // Define a classe de cor com base na detecção\n            let lamp_class = is_detected ? \"lamp-on\" : \"lamp-off\";\n            \n            // Renderiza os DOIS círculos (circunferências)\n            lampContainer.innerHTML = \n                `<div class=\"lamp-circle ${lamp_class}\"></div>` +\n                `<div class=\"lamp-circle ${lamp_class}\"></div>`;\n        });\n        \n        // Inicializa o estado (apagado/cinza)\n        lampContainer.innerHTML = '<div class=\"lamp-circle lamp-off\"></div> <div class=\"lamp-circle lamp-off\"></div>';\n    })(scope);\n</script>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1000,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2898941b0c9166a4",
+        "type": "ui_chart",
+        "z": "7d297ab55ff510fd",
+        "name": "Consumo Total (Wh)",
+        "group": "ffd0b238a82a7cd3",
+        "order": 12,
+        "width": "3",
+        "height": "3",
+        "label": "Consumo Total (Wh)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "5 Wh",
+        "removeOlder": "24",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#ffffff",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 800,
+        "y": 1000,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fbbc2c7188fc982a",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 1 Lux (mesa1/lux)",
+        "topic": "mesa1/lux",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 640,
+        "wires": [
+            [
+                "324ef13e9546cf7b",
+                "5ba63215e0f0283e"
+            ]
+        ]
+    },
+    {
+        "id": "324ef13e9546cf7b",
+        "type": "ui_gauge",
+        "z": "7d297ab55ff510fd",
+        "name": "Nível Luz Mesa 1",
+        "group": "ffd0b238a82a7cd3",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "gtype": "gage",
+        "title": "Luminosidade (Mesa 1)",
+        "label": "lux",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1000",
+        "colors": [
+            "#505050",
+            "#e6e600",
+            "#00ff00"
+        ],
+        "seg1": "200",
+        "seg2": "600",
+        "diff": false,
+        "className": "",
+        "x": 490,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "303c8963a1903b6f",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "ffd0b238a82a7cd3",
+        "name": "Detector de Presença M1",
+        "order": 4,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilo básico para o container */\n    .indicador-presenca {\n        padding: 8px;\n        border-radius: 4px;\n        text-align: center;\n        font-weight: bold;\n        color: white; /* Garante que o texto seja branco */\n        min-width: 150px;\n        display: flex; \n        align-items: center; /* Alinha verticalmente */\n        justify-content: center; /* Alinha horizontalmente */\n        gap: 5px; /* Espaço entre o ícone e o texto */\n    }\n    \n    /* Estilos de cor (a classe {{msg.cor}}-bg adiciona 'green-bg' ou 'red-bg') */\n    .green-bg { background-color: #4CAF50; } /* Verde para Presença */\n    .red-bg { background-color: #F44336; }  /* Vermelho para Ausência */\n</style>\n\n<div class=\"indicador-presenca {{msg.cor}}-bg\">\n    <i class=\"fa fa-user fa-lg\"></i> \n    \n    {{msg.payload}} \n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 950,
+        "y": 780,
+        "wires": [
+            [
+                "ce0542a19b217306"
+            ]
+        ],
+        "icon": "font-awesome/fa-user-o"
+    },
+    {
+        "id": "dfc7a7e2cd93da7e",
+        "type": "ui_dropdown",
+        "z": "7d297ab55ff510fd",
+        "name": "Selecionar Modo M1",
+        "label": "Modo Iluminação M1",
+        "tooltip": "",
+        "place": "Select option",
+        "group": "ffd0b238a82a7cd3",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "1: Reunião (300-500 lux)",
+                "value": 1,
+                "type": "num"
+            },
+            {
+                "label": "2: Estudo (501-750 lux)",
+                "value": 2,
+                "type": "num"
+            },
+            {
+                "label": "3: Personalizado",
+                "value": 3,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 400,
+        "y": 500,
+        "wires": [
+            [
+                "e0d5c7ad2295d784",
+                "63e0a804aefecbaa"
+            ]
+        ]
+    },
+    {
+        "id": "e0d5c7ad2295d784",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Modo M1",
+        "func": "// O payload que chega é o número do modo (\"1\", \"2\" ou \"3\").\nlet modoSelecionado = msg.payload; \n\nflow.set('mesa1_modo', modoSelecionado); \n\nmsg.payload = modoSelecionado; \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 500,
+        "wires": [
+            [
+                "5ba63215e0f0283e",
+                "528cbf419c9caa28",
+                "31ec6f18d3cf81b2"
+            ]
+        ]
+    },
+    {
+        "id": "5ba63215e0f0283e",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Sugestão P_M1",
+        "func": "// Define os limites de Lux para cada modo\nconst LIMITES = {\n    '1': { nome: 'Reunião', min: 300, max: 500 }, \n    '2': { nome: 'Estudo', min: 501, max: 750 } \n};\n\n// 1. Tenta obter o Lux do payload que chegou\nlet currentLux = parseFloat(msg.payload);\nlet isLuxTrigger = (msg.topic === 'mesa1/lux');\n\n// Verifica se o payload é válido (se veio um número > 0)\nlet luxInPayloadIsValid = !isNaN(currentLux) && currentLux > 0;\n\n// Se a mensagem não veio do sensor LUX E o payload não é válido, busca a última leitura\nif (!isLuxTrigger && !luxInPayloadIsValid) {\n    currentLux = flow.get('mesa1_last_lux'); \n}\n\n// 2. Obtém o modo escolhido\nlet currentMode = flow.get('mesa1_modo') || '1'; \n\nif (isNaN(currentLux) || currentLux <= 0) {\n    // Se o Lux for inválido, só interrompe se NÃO for Modo Manual\n    if (currentMode !== '3') {\n        msg.payload = \"Aguardando leitura válida do sensor de Lux...\";\n        return msg;\n    }\n} \n\n// 3. Salva a ÚLTIMA leitura de Lux no contexto\nif (isLuxTrigger && luxInPayloadIsValid) {\n    flow.set('mesa1_last_lux', currentLux);\n}\n\n// --- Lógica de Sugestão ---\nlet suggestion = \"AJUSTE LIVRE\";\nlet modeData = LIMITES[currentMode];\nlet currentLuxFixed = currentLux.toFixed(0); \n\nif (currentMode === '3') {\n    // LÓGICA DO MODO MANUAL: Ajuste Livre\n    suggestion = \"Ajuste Livre (Persiana manual, controle de cor/intensidade)\";\n    \n} else if (modeData) {\n    // Lógica para os Modos Automáticos (1 e 2)\n    let range = `${modeData.min}-${modeData.max} lx`;\n\n    if (currentLux < modeData.min) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx < Ideal ${range}. ABRIR PERSIANAS.`;\n    } else if (currentLux > modeData.max) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx > Ideal ${range}. FECHAR PERSIANAS.`;\n    } else {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx OK (${range}). PERSIANAS OK.`;\n    }\n} \n\nmsg.payload = suggestion;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 920,
+        "y": 600,
+        "wires": [
+            [
+                "319828fd7e4c31ad"
+            ]
+        ]
+    },
+    {
+        "id": "319828fd7e4c31ad",
+        "type": "ui_text",
+        "z": "7d297ab55ff510fd",
+        "group": "ffd0b238a82a7cd3",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "AÇÃO P_M1",
+        "label": "Ajuste Persiana M1",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "Verdana,Verdana,Geneva,sans-serif",
+        "fontSize": "12",
+        "color": "#ffffff",
+        "x": 1250,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "2533db1c9424d472",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Lux Alvo M1",
+        "func": "// Código no nó 'Armazenar Lux Alvo M1'\n\n// Salva o valor digitado pelo usuário na chave de contexto\nflow.set('mesa1_lux_alvo', msg.payload);\n\n// Faça com que a mensagem dispare o nó de Sugestão\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 580,
+        "wires": [
+            [
+                "5ba63215e0f0283e"
+            ]
+        ]
+    },
+    {
+        "id": "ef57c8166146991e",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "INIT Modo Leitura",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1",
+        "payloadType": "num",
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "dfc7a7e2cd93da7e"
+            ]
+        ]
+    },
+    {
+        "id": "770974fcc8f850e8",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "ffd0b238a82a7cd3",
+        "name": "Lâmpada M1",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    .single-lamp-group {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 5px;\n    }\n    .lamp-circle {\n        height: 80px;\n        width: 80px;\n        border-radius: 50%;\n        margin: 0 5px;\n        transition: background-color 0.3s, box-shadow 0.3s;\n        border: 2px solid #333;\n    }\n</style>\n\n<div id=\"mesa1-lamp\" class=\"single-lamp-group\">\n    <div id=\"color-indicator-m1-l1\" class=\"lamp-circle\"></div>\n    <div id=\"color-indicator-m1-l2\" class=\"lamp-circle\"></div>\n</div>\n\n<script>\n    (function(scope) {\n        let circle1 = document.getElementById('color-indicator-m1-l1');\n        let circle2 = document.getElementById('color-indicator-m1-l2');\n\n        function rgbToCss(r, g, b) {\n            return 'rgb(' + r + ', ' + g + ', ' + b + ')';\n        }\n\n        scope.$watch('msg', function(msg) {\n            let r = 255, g = 255, b = 255;\n            let status = 0;\n\n            if (msg && msg.payload && typeof msg.payload === 'object') {\n                r = msg.payload.r ?? 255;\n                g = msg.payload.g ?? 255;\n                b = msg.payload.b ?? 255;\n                status = msg.payload.status ?? 0;\n            }\n\n            let finalColor = '#BDBDBD';\n            let boxShadow = 'none';\n\n            if (status === 1) {\n                finalColor = rgbToCss(r, g, b);\n                boxShadow = '0 0 15px ' + finalColor;\n            }\n\n            circle1.style.backgroundColor = finalColor;\n            circle1.style.boxShadow = boxShadow;\n            circle2.style.backgroundColor = finalColor;\n            circle2.style.boxShadow = boxShadow;\n        });\n    })(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1590,
+        "y": 820,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ce0542a19b217306",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle Lâmpada Mesa 1",
+        "func": "const MESA_NUM = 1; // ← 1, 2, 3 ou 4\n\nconst statusPresenca = msg.payload;\nif (statusPresenca !== 'PRESENÇA DETECTADA' && statusPresenca !== 'AUSENTE') return null;\n\nif (statusPresenca === 'AUSENTE') {\n    flow.set('mesa' + MESA_NUM + '_status_principal', 0);\n    msg.payload = { r: 0, g: 0, b: 0, status: 0 };\n    return msg;\n}\n\n// PRESENÇA DETECTADA\nflow.set('mesa' + MESA_NUM + '_status_principal', 1);\nconst modo = Number(flow.get('mesa' + MESA_NUM + '_modo') || 1);\n\n//if (modo === 3) {\n    // Personalizado: mostra a cor RGB dos sliders\nconst r = flow.get('mesa' + MESA_NUM + '_R') ?? 255;\nconst g = flow.get('mesa' + MESA_NUM + '_G') ?? 255;\nconst b = flow.get('mesa' + MESA_NUM + '_B') ?? 255;\n\n// Leitura ou trabalho: branco no dashboard, CCT físico fica por conta do firmware\nif(r == 0 && g == 0 && b == 0){\n    msg.payload = { r: 255, g: 255, b: 255, status: 1 };\n    return msg;\n}\n\nmsg.payload = { r, g, b, status: 1 };\nreturn msg;\n//}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1240,
+        "y": 780,
+        "wires": [
+            [
+                "770974fcc8f850e8"
+            ]
+        ]
+    },
+    {
+        "id": "fe46eaf034abdf66",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Calcula Consumo M1",
+        "func": "// Constante: Potência por mesa (2 lâmpadas × 18W = 36 Watts)\nconst LAMP_WATTAGE = 36;\n// Intervalo de cálculo (1 minuto em horas = 1/60h)\nconst INTERVAL_MINUTES = 1 / 60; \n\n// 1. Obtém o status e consumo\nlet lampStatus = flow.get('mesa1_status_principal') || 0;\nlet currentConsumptionWh = flow.get('mesa1_consumo_total_wh') || 0;\n\nif (lampStatus === 1) {\n    // Lâmpada LIGADA: Calcula e acumula\n    let consumptionIncrement = LAMP_WATTAGE * INTERVAL_MINUTES;\n    currentConsumptionWh += consumptionIncrement;\n    flow.set('mesa1_consumo_total_wh', currentConsumptionWh);\n}\n\n// 2. Formata a mensagem de saída para o gráfico\n// Envia o valor acumulado como um número simples, garantindo o formato FLOAT.\nmsg.payload = parseFloat(currentConsumptionWh.toFixed(3)); \nmsg.topic = \"Consumo Total (Wh)\"; \n    \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 1000,
+        "wires": [
+            [
+                "2898941b0c9166a4"
+            ]
+        ]
+    },
+    {
+        "id": "1fda7501b3f6a5b6",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "Inject Time",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 940,
+        "wires": [
+            [
+                "fe46eaf034abdf66"
+            ]
+        ]
+    },
+    {
+        "id": "528cbf419c9caa28",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Desabilitar Controles",
+        "func": "/*let currentMode = flow.get('mesa1_modo'); \nlet disable = (currentMode !== '3'); // 'disable' é TRUE se o modo NÃO for '3' (Personalizado)\nlet controls = [\n    // Sliders RGB\n    \"R mesa 1\",\n    \"G mesa 1\",\n    \"B mesa 1\",\n    // Botões de Intensidade (Assumindo que você os nomeou)\n    \"100%\", // Ajuste se os nomes forem diferentes\n    \"50%\",  // Ajuste se os nomes forem diferentes\n    \"0%\" // Ajuste se os nomes forem diferentes\n];\n\nlet messages = [];\n\n// Cria uma mensagem para cada controle que deve ser ativado ou desativado\nfor (let controlName of controls) {\n    let msg = {\n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(msg);\n}\n\n// Retorna um array de mensagens, que o ui_control processará\nreturn messages;*/\n\nlet currentMode = flow.get('mesa1_modo'); \nlet disable = (currentMode !== '3'); \n\nlet controls = [\n    // Sliders RGB\n    \"R mesa 1\",\n    \"G mesa 1\",\n    \"B mesa 1\",\n    // Botões de Intensidade (Confira os Nomes/Rótulos EXATOS)\n    \"Brilho 100%\", \n    \"Brilho 50%\",  \n    \"Brilho 0%\" // Ajuste este nome para o que você usa (ex: \"0%\" ou \"0% OFF\")\n];\n\nlet messages = [];\n\n// CORREÇÃO: Usando 'controlMsg' para evitar SyntaxError\nfor (let controlName of controls) {\n    let controlMsg = { \n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(controlMsg);\n}\n\n// Retorna o array de mensagens diretamente\nreturn messages;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 460,
+        "wires": [
+            [
+                "b9e4afeba6852b4d"
+            ]
+        ]
+    },
+    {
+        "id": "b9e4afeba6852b4d",
+        "type": "ui_ui_control",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle UI M1",
+        "events": "all",
+        "x": 1240,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "63e0a804aefecbaa",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Converter modo mesa 1",
+        "func": "let modo=Number(msg.payload);switch(modo){case 1:msg.payload='leitura';break;case 2:msg.payload='trabalho';break;case 3:msg.payload='personalizado';break;}return msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 420,
+        "wires": [
+            [
+                "87888c0fe685e029"
+            ]
+        ]
+    },
+    {
+        "id": "87888c0fe685e029",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT mesa1/modo",
+        "topic": "mesa1/modo",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 940,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "070e3e7f3be88112",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Mesa 1",
+        "label": "Brilho ",
+        "tooltip": "",
+        "group": "ffd0b238a82a7cd3",
+        "order": 1,
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "outs": "all",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 1500,
+        "y": 700,
+        "wires": [
+            [
+                "aafe75bfeb89cd4b"
+            ]
+        ]
+    },
+    {
+        "id": "aafe75bfeb89cd4b",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT brilho Mesa1",
+        "topic": "mesa1/personalizado/brilho",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1790,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "07e5aab4f386c8f7",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "R mesa 1",
+        "label": "R: {{value}}",
+        "tooltip": "",
+        "group": "ffd0b238a82a7cd3",
+        "order": 5,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "outs": "all",
+        "topic": "r",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 860,
+        "wires": [
+            [
+                "2ea125af11072266",
+                "5cdd26295597305c"
+            ]
+        ]
+    },
+    {
+        "id": "ea7e23b9a569dd44",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "G mesa 1",
+        "label": "G: {{value}}",
+        "tooltip": "",
+        "group": "ffd0b238a82a7cd3",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "g",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 900,
+        "wires": [
+            [
+                "2ea125af11072266",
+                "75f5010cb5ae6819"
+            ]
+        ]
+    },
+    {
+        "id": "2b6b2950febde08f",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "B mesa 1",
+        "label": "B: {{value}}",
+        "tooltip": "",
+        "group": "ffd0b238a82a7cd3",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "b",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 940,
+        "wires": [
+            [
+                "2ea125af11072266",
+                "ff1995f960f99662"
+            ]
+        ]
+    },
+    {
+        "id": "2ea125af11072266",
+        "type": "join",
+        "z": "7d297ab55ff510fd",
+        "name": "Juntar RGB M1",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "1",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 970,
+        "y": 860,
+        "wires": [
+            [
+                "220edad002d35fa2",
+                "5237fc3066a6ee96"
+            ]
+        ]
+    },
+    {
+        "id": "220edad002d35fa2",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Formatar RGB",
+        "func": "// Lê do Join (valor atual do slider) + flow context (outros canais)\n\nlet r = (msg.payload?.r) ?? flow.get('mesa1_R') ?? 255;\nlet g = (msg.payload?.g) ?? flow.get('mesa1_G') ?? 255;\nlet b = (msg.payload?.b) ?? flow.get('mesa1_B') ?? 255;\n\n// Se a lâmpada estiver desligada, não envia\nlet estado = flow.get('mesa1_status_principal') ?? 0;\nif (estado === 0) return null;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\n// Se RGB 0,0,0 → mostrar branco, pois terá mudança de modo e voltará ao controle automático \nif (r === 0 && g === 0 && b === 0) {\n    r = 255; g = 255; b = 255;\n}\n\nmsg.payload = { r: r, g: g, b: b, status: 1 };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1240,
+        "y": 860,
+        "wires": [
+            [
+                "770974fcc8f850e8"
+            ]
+        ]
+    },
+    {
+        "id": "7ef5590a541df4de",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 1 RGB Set",
+        "topic": "mesa1/luz/rgb/set",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1450,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "5cdd26295597305c",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar R Mesa 1",
+        "func": "flow.set('mesa1_R', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa1/luz/rgb/set\";\nnode.warn(`Mesa1 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 940,
+        "wires": [
+            [
+                "7ef5590a541df4de"
+            ]
+        ]
+    },
+    {
+        "id": "75f5010cb5ae6819",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar G Mesa 1",
+        "func": "flow.set('mesa1_G', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa1/luz/rgb/set\";\nnode.warn(`Mesa1 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 980,
+        "wires": [
+            [
+                "7ef5590a541df4de"
+            ]
+        ]
+    },
+    {
+        "id": "ff1995f960f99662",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar B Mesa 1",
+        "func": "flow.set('mesa1_B', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa1/luz/rgb/set\";\nnode.warn(`Mesa1 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 1020,
+        "wires": [
+            [
+                "7ef5590a541df4de"
+            ]
+        ]
+    },
+    {
+        "id": "5237fc3066a6ee96",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "RGB",
+        "func": "// Espera payload do Join no formato: { r: ..., g: ..., b: ... }\nlet r = msg.payload.r ?? msg.payload.R ?? 0;\nlet g = msg.payload.g ?? msg.payload.G ?? 0;\nlet b = msg.payload.b ?? msg.payload.B ?? 0;\n\n// Brilho = componente Value do HSV: max(R,G,B)\n// Consistente com o cálculo do firmware e com o color picker\nlet brilho = Math.max(r, g, b);\n\n// Limita ao range do slider (0-254)\nbrilho = Math.max(0, Math.min(254, brilho));\n\n// Atualiza o slider de brilho no dashboard\nreturn {\n    payload: brilho,\n    ui: {\n        name: \"Brilho Mesa 1\"\n    }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1170,
+        "y": 700,
+        "wires": [
+            [
+                "070e3e7f3be88112"
+            ]
+        ]
+    },
+    {
+        "id": "31ec6f18d3cf81b2",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Zerar RGB ao mudar de modo",
+        "func": "// Modo recém-selecionado\nlet modoAtual = msg.payload;\n\n// Modo anterior\nlet modoAnterior = flow.get('mesa1_modo_anterior');\n\n// Atualiza o modo anterior\nflow.set('mesa1_modo_anterior', modoAtual);\n\n// Se não houve mudança real, não faz nada\nif (modoAtual === modoAnterior || modoAtual === 3) {\n    return null;\n}\n\n// Lê valores atuais de RGB\n/*\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n// Se já estiver tudo zerado, não faz nada\n\nif (r === 0 && g === 0 && b === 0) {\n    return null;\n}\n*/\n\n// Zera os valores no contexto\nflow.set('mesa1_R', 0);\nflow.set('mesa1_G', 0);\nflow.set('mesa1_B', 0);\n\n// Envia comandos para zerar as barrinhas do dashboard\nreturn [\n    { payload: 0, ui: { name: \"R mesa 1\" } },\n    { payload: 0, ui: { name: \"G mesa 1\" } },\n    { payload: 0, ui: { name: \"B mesa 1\" } },\n];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 520,
+        "wires": [
+            [
+                "07e5aab4f386c8f7",
+                "ea7e23b9a569dd44",
+                "2b6b2950febde08f",
+                "070e3e7f3be88112",
+                "770974fcc8f850e8"
+            ]
+        ]
+    },
+    {
+        "id": "99ee457d9d6facb4",
+        "type": "ui_chart",
+        "z": "7d297ab55ff510fd",
+        "name": "Consumo Total (Wh)",
+        "group": "6a15b546daed24d6",
+        "order": 12,
+        "width": "3",
+        "height": "3",
+        "label": "Consumo Total (Wh)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "5 Wh",
+        "removeOlder": "24",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#ffffff",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 800,
+        "y": 1800,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "570ff9a1af980fc5",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 2 Lux (mesa2/lux)",
+        "topic": "mesa2/lux",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 1440,
+        "wires": [
+            [
+                "aaaae6236508c6bf",
+                "1b2dc15244decace"
+            ]
+        ]
+    },
+    {
+        "id": "aaaae6236508c6bf",
+        "type": "ui_gauge",
+        "z": "7d297ab55ff510fd",
+        "name": "Nível Luz Mesa 2",
+        "group": "6a15b546daed24d6",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "gtype": "gage",
+        "title": "Luminosidade (Mesa 2)",
+        "label": "lux",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1000",
+        "colors": [
+            "#505050",
+            "#e6e600",
+            "#00ff00"
+        ],
+        "seg1": "200",
+        "seg2": "600",
+        "diff": false,
+        "className": "",
+        "x": 490,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "6ab674d26f3631cc",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "6a15b546daed24d6",
+        "name": "Detector de Presença M2",
+        "order": 4,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilo básico para o container */\n    .indicador-presenca {\n        padding: 8px;\n        border-radius: 4px;\n        text-align: center;\n        font-weight: bold;\n        color: white; /* Garante que o texto seja branco */\n        min-width: 150px;\n        display: flex; \n        align-items: center; /* Alinha verticalmente */\n        justify-content: center; /* Alinha horizontalmente */\n        gap: 5px; /* Espaço entre o ícone e o texto */\n    }\n    \n    /* Estilos de cor (a classe {{msg.cor}}-bg adiciona 'green-bg' ou 'red-bg') */\n    .green-bg { background-color: #4CAF50; } /* Verde para Presença */\n    .red-bg { background-color: #F44336; }  /* Vermelho para Ausência */\n</style>\n\n<div class=\"indicador-presenca {{msg.cor}}-bg\">\n    <i class=\"fa fa-user fa-lg\"></i> \n    \n    {{msg.payload}} \n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 870,
+        "y": 1580,
+        "wires": [
+            [
+                "a6ba9f43bca884a0"
+            ]
+        ],
+        "icon": "font-awesome/fa-user-o"
+    },
+    {
+        "id": "32a5ee3ed6b51227",
+        "type": "ui_dropdown",
+        "z": "7d297ab55ff510fd",
+        "name": "Selecionar Modo M2",
+        "label": "Modo Iluminação M2",
+        "tooltip": "",
+        "place": "Select option",
+        "group": "6a15b546daed24d6",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "1: Reunião (300-500 lux)",
+                "value": 1,
+                "type": "num"
+            },
+            {
+                "label": "2: Estudo (501-750 lux)",
+                "value": 2,
+                "type": "num"
+            },
+            {
+                "label": "3: Personalizado",
+                "value": 3,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 400,
+        "y": 1300,
+        "wires": [
+            [
+                "67829c240816666b",
+                "32192add90eb9952"
+            ]
+        ]
+    },
+    {
+        "id": "67829c240816666b",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Modo M2",
+        "func": "// O payload que chega é o número do modo (\"1\", \"2\" ou \"3\").\nlet modoSelecionado = msg.payload; \n\nflow.set('mesa2_modo', modoSelecionado); \n\nmsg.payload = modoSelecionado; \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 1300,
+        "wires": [
+            [
+                "1b2dc15244decace",
+                "508c8e5d3598e869",
+                "177ceb0baef9bba0"
+            ]
+        ]
+    },
+    {
+        "id": "1b2dc15244decace",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Sugestão P_M2",
+        "func": "// Define os limites de Lux para cada modo\nconst LIMITES = {\n    '1': { nome: 'Reunião', min: 300, max: 500 }, \n    '2': { nome: 'Estudo', min: 501, max: 750 } \n};\n\n// 1. Tenta obter o Lux do payload que chegou\nlet currentLux = parseFloat(msg.payload);\nlet isLuxTrigger = (msg.topic === 'mesa2/lux');\n\n// Verifica se o payload é válido (se veio um número > 0)\nlet luxInPayloadIsValid = !isNaN(currentLux) && currentLux > 0;\n\n// Se a mensagem não veio do sensor LUX E o payload não é válido, busca a última leitura\nif (!isLuxTrigger && !luxInPayloadIsValid) {\n    currentLux = flow.get('mesa2_last_lux'); \n}\n\n// 2. Obtém o modo escolhido\nlet currentMode = flow.get('mesa2_modo') || '1'; \n\nif (isNaN(currentLux) || currentLux <= 0) {\n    // Se o Lux for inválido, só interrompe se NÃO for Modo Manual\n    if (currentMode !== '3') {\n        msg.payload = \"Aguardando leitura válida do sensor de Lux...\";\n        return msg;\n    }\n} \n\n// 3. Salva a ÚLTIMA leitura de Lux no contexto\nif (isLuxTrigger && luxInPayloadIsValid) {\n    flow.set('mesa2_last_lux', currentLux);\n}\n\n// --- Lógica de Sugestão ---\nlet suggestion = \"AJUSTE LIVRE\";\nlet modeData = LIMITES[currentMode];\nlet currentLuxFixed = currentLux.toFixed(0); \n\nif (currentMode === '3') {\n    // LÓGICA DO MODO MANUAL: Ajuste Livre\n    suggestion = \"Ajuste Livre (Persiana manual, controle de cor/intensidade)\";\n    \n} else if (modeData) {\n    // Lógica para os Modos Automáticos (1 e 2)\n    let range = `${modeData.min}-${modeData.max} lx`;\n\n    if (currentLux < modeData.min) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx < Ideal ${range}. ABRIR PERSIANAS.`;\n    } else if (currentLux > modeData.max) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx > Ideal ${range}. FECHAR PERSIANAS.`;\n    } else {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx OK (${range}). PERSIANAS OK.`;\n    }\n} \n\nmsg.payload = suggestion;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 1440,
+        "wires": [
+            [
+                "6af5b0bbde67ea99"
+            ]
+        ]
+    },
+    {
+        "id": "6af5b0bbde67ea99",
+        "type": "ui_text",
+        "z": "7d297ab55ff510fd",
+        "group": "6a15b546daed24d6",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "AÇÃO P_M2",
+        "label": "Ajuste Persiana M2",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "Verdana,Verdana,Geneva,sans-serif",
+        "fontSize": "12",
+        "color": "#ffffff",
+        "x": 1250,
+        "y": 1320,
+        "wires": []
+    },
+    {
+        "id": "d4261386c060aac7",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Lux Alvo M2",
+        "func": "// Código no nó 'Armazenar Lux Alvo M1'\n\n// Salva o valor digitado pelo usuário na chave de contexto\nflow.set('mesa1_lux_alvo', msg.payload);\n\n// Faça com que a mensagem dispare o nó de Sugestão\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 1360,
+        "wires": [
+            [
+                "1b2dc15244decace"
+            ]
+        ]
+    },
+    {
+        "id": "e087b7c9d0055f36",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "INIT Modo Leitura",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1",
+        "payloadType": "num",
+        "x": 150,
+        "y": 1300,
+        "wires": [
+            [
+                "32a5ee3ed6b51227"
+            ]
+        ]
+    },
+    {
+        "id": "959216638c8ebfa5",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "6a15b546daed24d6",
+        "name": "Lâmpada M2",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    .single-lamp-group {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 5px;\n    }\n    .lamp-circle {\n        height: 80px;\n        width: 80px;\n        border-radius: 50%;\n        margin: 0 5px;\n        transition: background-color 0.3s, box-shadow 0.3s;\n        border: 2px solid #333;\n    }\n</style>\n\n<div id=\"mesa1-lamp\" class=\"single-lamp-group\">\n    <div id=\"color-indicator-m2-l1\" class=\"lamp-circle\"></div>\n    <div id=\"color-indicator-m2-l2\" class=\"lamp-circle\"></div>\n</div>\n\n<script>\n    (function(scope) {\n        let circle1 = document.getElementById('color-indicator-m2-l1');\n        let circle2 = document.getElementById('color-indicator-m2-l2');\n\n        function rgbToCss(r, g, b) {\n            return 'rgb(' + r + ', ' + g + ', ' + b + ')';\n        }\n\n        scope.$watch('msg', function(msg) {\n            let r = 255, g = 255, b = 255;\n            let status = 0;\n\n            if (msg && msg.payload && typeof msg.payload === 'object') {\n                r = msg.payload.r ?? 255;\n                g = msg.payload.g ?? 255;\n                b = msg.payload.b ?? 255;\n                status = msg.payload.status ?? 0;\n            }\n\n            let finalColor = '#BDBDBD';\n            let boxShadow = 'none';\n\n            if (status === 1) {\n                finalColor = rgbToCss(r, g, b);\n                boxShadow = '0 0 15px ' + finalColor;\n            }\n\n            circle1.style.backgroundColor = finalColor;\n            circle1.style.boxShadow = boxShadow;\n            circle2.style.backgroundColor = finalColor;\n            circle2.style.boxShadow = boxShadow;\n        });\n    })(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1590,
+        "y": 1580,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a6ba9f43bca884a0",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle Lâmpada Mesa 2",
+        "func": "const MESA_NUM = 2; // ← 1, 2, 3 ou 4\n\nconst statusPresenca = msg.payload;\nif (statusPresenca !== 'PRESENÇA DETECTADA' && statusPresenca !== 'AUSENTE') return null;\n\nif (statusPresenca === 'AUSENTE') {\n    flow.set('mesa' + MESA_NUM + '_status_principal', 0);\n    msg.payload = { r: 0, g: 0, b: 0, status: 0 };\n    return msg;\n}\n\n// PRESENÇA DETECTADA\nflow.set('mesa' + MESA_NUM + '_status_principal', 1);\nconst modo = Number(flow.get('mesa' + MESA_NUM + '_modo') || 1);\n\n\n\n//if (modo === 3) {\n    // Personalizado: mostra a cor RGB dos sliders\nconst r = flow.get('mesa' + MESA_NUM + '_R') ?? 255;\nconst g = flow.get('mesa' + MESA_NUM + '_G') ?? 255;\nconst b = flow.get('mesa' + MESA_NUM + '_B') ?? 255;\n\n// Leitura ou trabalho: branco no dashboard, CCT físico fica por conta do firmware\nif(r == 0 && g == 0 && b == 0){\n    msg.payload = { r: 255, g: 255, b: 255, status: 1 };\n    return msg;\n}    \n\nmsg.payload = { r, g, b, status: 1 };\nreturn msg;\n//}\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1240,
+        "y": 1580,
+        "wires": [
+            [
+                "959216638c8ebfa5"
+            ]
+        ]
+    },
+    {
+        "id": "3c7a512c6d72fa75",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Calcula Consumo M2",
+        "func": "// Constante: Potência por mesa (2 lâmpadas × 18W = 36 Watts)\nconst LAMP_WATTAGE = 36;\n// Intervalo de cálculo (1 minuto em horas = 1/60h)\nconst INTERVAL_MINUTES = 1 / 60; \n\n// 1. Obtém o status e consumo\nlet lampStatus = flow.get('mesa2_status_principal') || 0;\nlet currentConsumptionWh = flow.get('mesa2_consumo_total_wh') || 0;\n\nif (lampStatus === 1) {\n    // Lâmpada LIGADA: Calcula e acumula\n    let consumptionIncrement = LAMP_WATTAGE * INTERVAL_MINUTES;\n    currentConsumptionWh += consumptionIncrement;\n    flow.set('mesa2_consumo_total_wh', currentConsumptionWh);\n}\n\n// 2. Formata a mensagem de saída para o gráfico\n// Envia o valor acumulado como um número simples, garantindo o formato FLOAT.\nmsg.payload = parseFloat(currentConsumptionWh.toFixed(3)); \nmsg.topic = \"Consumo Total (Wh)\"; \n    \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 1800,
+        "wires": [
+            [
+                "99ee457d9d6facb4"
+            ]
+        ]
+    },
+    {
+        "id": "09fab5fd6f2b8ade",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "Inject Time",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 1800,
+        "wires": [
+            [
+                "3c7a512c6d72fa75"
+            ]
+        ]
+    },
+    {
+        "id": "508c8e5d3598e869",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Desabilitar Controles",
+        "func": "/*let currentMode = flow.get('mesa1_modo'); \nlet disable = (currentMode !== '3'); // 'disable' é TRUE se o modo NÃO for '3' (Personalizado)\nlet controls = [\n    // Sliders RGB\n    \"R mesa 1\",\n    \"G mesa 1\",\n    \"B mesa 1\",\n    // Botões de Intensidade (Assumindo que você os nomeou)\n    \"100%\", // Ajuste se os nomes forem diferentes\n    \"50%\",  // Ajuste se os nomes forem diferentes\n    \"0%\" // Ajuste se os nomes forem diferentes\n];\n\nlet messages = [];\n\n// Cria uma mensagem para cada controle que deve ser ativado ou desativado\nfor (let controlName of controls) {\n    let msg = {\n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(msg);\n}\n\n// Retorna um array de mensagens, que o ui_control processará\nreturn messages;*/\n\nlet currentMode = flow.get('mesa2_modo'); \nlet disable = (currentMode !== '3'); \n\nlet controls = [\n    // Sliders RGB\n    \"R mesa 2\",\n    \"G mesa 2\",\n    \"B mesa 2\",\n    // Botões de Intensidade (Confira os Nomes/Rótulos EXATOS)\n    \"Brilho 100%\", \n    \"Brilho 50%\",  \n    \"Brilho 0%\" // Ajuste este nome para o que você usa (ex: \"0%\" ou \"0% OFF\")\n];\n\nlet messages = [];\n\n// CORREÇÃO: Usando 'controlMsg' para evitar SyntaxError\nfor (let controlName of controls) {\n    let controlMsg = { \n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(controlMsg);\n}\n\n// Retorna o array de mensagens diretamente\nreturn messages;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 920,
+        "y": 1260,
+        "wires": [
+            [
+                "1280c55a3a0ba54a"
+            ]
+        ]
+    },
+    {
+        "id": "1280c55a3a0ba54a",
+        "type": "ui_ui_control",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle UI M2",
+        "events": "all",
+        "x": 1240,
+        "y": 1260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "32192add90eb9952",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Converter modo mesa 2",
+        "func": "let modo=Number(msg.payload);switch(modo){case 1:msg.payload='leitura';break;case 2:msg.payload='trabalho';break;case 3:msg.payload='personalizado';break;}return msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 1220,
+        "wires": [
+            [
+                "08eb91b8473d55ff"
+            ]
+        ]
+    },
+    {
+        "id": "08eb91b8473d55ff",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT mesa2/modo",
+        "topic": "mesa2/modo",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 820,
+        "y": 1220,
+        "wires": []
+    },
+    {
+        "id": "ed786058e5707e22",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Mesa 2",
+        "label": "Brilho ",
+        "tooltip": "",
+        "group": "6a15b546daed24d6",
+        "order": 1,
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "outs": "all",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 1310,
+        "y": 1500,
+        "wires": [
+            [
+                "8559cbd4aad2ad0d"
+            ]
+        ]
+    },
+    {
+        "id": "8559cbd4aad2ad0d",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT brilho Mesa2",
+        "topic": "mesa2/personalizado/brilho",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1790,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "a73c0d725f73b7f5",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "R mesa 2",
+        "label": "R: {{value}}",
+        "tooltip": "",
+        "group": "6a15b546daed24d6",
+        "order": 5,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "outs": "all",
+        "topic": "r",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 1660,
+        "wires": [
+            [
+                "a78e531662f9ed73",
+                "976f4303c624af8a"
+            ]
+        ]
+    },
+    {
+        "id": "aa73e4d3df418827",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "G mesa 2",
+        "label": "G: {{value}}",
+        "tooltip": "",
+        "group": "6a15b546daed24d6",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "g",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 1700,
+        "wires": [
+            [
+                "a78e531662f9ed73",
+                "4d0b36e0f6cdf8b1"
+            ]
+        ]
+    },
+    {
+        "id": "39a94a8aada6a8cf",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "B mesa 2",
+        "label": "B: {{value}}",
+        "tooltip": "",
+        "group": "6a15b546daed24d6",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "b",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 1740,
+        "wires": [
+            [
+                "a78e531662f9ed73",
+                "9a6f33a2a9bc1855"
+            ]
+        ]
+    },
+    {
+        "id": "a78e531662f9ed73",
+        "type": "join",
+        "z": "7d297ab55ff510fd",
+        "name": "Juntar RGB M2",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "1",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 990,
+        "y": 1660,
+        "wires": [
+            [
+                "ab1a1739fd2fab89",
+                "edbba3c58dbdb9ea"
+            ]
+        ]
+    },
+    {
+        "id": "ab1a1739fd2fab89",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Formatar RGB",
+        "func": "// Lê do Join (valor atual do slider) + flow context (outros canais)\n\nlet r = (msg.payload?.r) ?? flow.get('mesa2_R') ?? 255;\nlet g = (msg.payload?.g) ?? flow.get('mesa2_G') ?? 255;\nlet b = (msg.payload?.b) ?? flow.get('mesa2_B') ?? 255;\n\n// Se a lâmpada estiver desligada, não envia\nlet estado = flow.get('mesa2_status_principal') ?? 0;\nif (estado === 0) return null;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\n// Se RGB 0,0,0 → mostrar branco, pois terá mudança de modo e voltará ao controle automático \nif (r === 0 && g === 0 && b === 0) {\n    r = 255; g = 255; b = 255;\n}\n\nmsg.payload = { r: r, g: g, b: b, status: 1 };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 1660,
+        "wires": [
+            [
+                "959216638c8ebfa5"
+            ]
+        ]
+    },
+    {
+        "id": "30ae325d04b1109e",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 2 RGB Set",
+        "topic": "mesa2/luz/rgb/set",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1450,
+        "y": 1780,
+        "wires": []
+    },
+    {
+        "id": "976f4303c624af8a",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar R Mesa 2",
+        "func": "flow.set('mesa2_R', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa2_R') ?? 0;\nlet g = flow.get('mesa2_G') ?? 0;\nlet b = flow.get('mesa2_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa2/luz/rgb/set\";\nnode.warn(`Mesa2 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 1740,
+        "wires": [
+            [
+                "30ae325d04b1109e"
+            ]
+        ]
+    },
+    {
+        "id": "4d0b36e0f6cdf8b1",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar G Mesa 2",
+        "func": "flow.set('mesa2_G', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa2_R') ?? 0;\nlet g = flow.get('mesa2_G') ?? 0;\nlet b = flow.get('mesa2_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa2/luz/rgb/set\";\nnode.warn(`Mesa2 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 1780,
+        "wires": [
+            [
+                "30ae325d04b1109e"
+            ]
+        ]
+    },
+    {
+        "id": "9a6f33a2a9bc1855",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar B Mesa 2",
+        "func": "flow.set('mesa2_B', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa2_R') ?? 0;\nlet g = flow.get('mesa2_G') ?? 0;\nlet b = flow.get('mesa2_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa2/luz/rgb/set\";\nnode.warn(`Mesa2 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 1820,
+        "wires": [
+            [
+                "30ae325d04b1109e"
+            ]
+        ]
+    },
+    {
+        "id": "edbba3c58dbdb9ea",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "RGB",
+        "func": "// Espera payload do Join no formato: { r: ..., g: ..., b: ... }\nlet r = msg.payload.r ?? msg.payload.R ?? 0;\nlet g = msg.payload.g ?? msg.payload.G ?? 0;\nlet b = msg.payload.b ?? msg.payload.B ?? 0;\n\n// Brilho = componente Value do HSV: max(R,G,B)\n// Consistente com o cálculo do firmware e com o color picker\nlet brilho = Math.max(r, g, b);\n\n// Limita ao range do slider (0-254)\nbrilho = Math.max(0, Math.min(254, brilho));\n\n// Atualiza o slider de brilho no dashboard\nreturn {\n    payload: brilho,\n    ui: {\n        name: \"Brilho Mesa 2\"\n    }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 1500,
+        "wires": [
+            [
+                "ed786058e5707e22"
+            ]
+        ]
+    },
+    {
+        "id": "177ceb0baef9bba0",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Zerar RGB ao mudar de modo",
+        "func": "// Modo recém-selecionado\nlet modoAtual = msg.payload;\n\n// Modo anterior\nlet modoAnterior = flow.get('mesa2_modo_anterior');\n\n// Atualiza o modo anterior\nflow.set('mesa2_modo_anterior', modoAtual);\n\n// Se não houve mudança real, não faz nada\nif (modoAtual === modoAnterior || modoAtual === 3) {\n    return null;\n}\n\n// Lê valores atuais de RGB\n/*\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n// Se já estiver tudo zerado, não faz nada\n\nif (r === 0 && g === 0 && b === 0) {\n    return null;\n}\n*/\n\n// Zera os valores no contexto\nflow.set('mesa2_R', 0);\nflow.set('mesa2_G', 0);\nflow.set('mesa2_B', 0);\n\n// Envia comandos para zerar as barrinhas do dashboard\nreturn [\n    { payload: 0, ui: { name: \"R mesa 2\" } },\n    { payload: 0, ui: { name: \"G mesa 2\" } },\n    { payload: 0, ui: { name: \"B mesa 2\" } },\n];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 1320,
+        "wires": [
+            [
+                "a73c0d725f73b7f5",
+                "aa73e4d3df418827",
+                "39a94a8aada6a8cf",
+                "ed786058e5707e22",
+                "959216638c8ebfa5"
+            ]
+        ]
+    },
+    {
+        "id": "45ee5f41fc1deece",
+        "type": "ui_chart",
+        "z": "7d297ab55ff510fd",
+        "name": "Consumo Total (Wh)",
+        "group": "0396738e23a3cf3c",
+        "order": 12,
+        "width": "3",
+        "height": "3",
+        "label": "Consumo Total (Wh)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "5 Wh",
+        "removeOlder": "24",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#ffffff",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 800,
+        "y": 2500,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "252899d6c97a2589",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 3 Lux (mesa3/lux)",
+        "topic": "mesa3/lux",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 2140,
+        "wires": [
+            [
+                "b3f6927b3c2448a2",
+                "137d352278088101"
+            ]
+        ]
+    },
+    {
+        "id": "b3f6927b3c2448a2",
+        "type": "ui_gauge",
+        "z": "7d297ab55ff510fd",
+        "name": "Nível Luz Mesa 3",
+        "group": "0396738e23a3cf3c",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "gtype": "gage",
+        "title": "Luminosidade (Mesa 3)",
+        "label": "lux",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1000",
+        "colors": [
+            "#505050",
+            "#e6e600",
+            "#00ff00"
+        ],
+        "seg1": "200",
+        "seg2": "600",
+        "diff": false,
+        "className": "",
+        "x": 490,
+        "y": 2200,
+        "wires": []
+    },
+    {
+        "id": "37f33faf812d58c9",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "0396738e23a3cf3c",
+        "name": "Detector de Presença M3",
+        "order": 4,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilo básico para o container */\n    .indicador-presenca {\n        padding: 8px;\n        border-radius: 4px;\n        text-align: center;\n        font-weight: bold;\n        color: white; /* Garante que o texto seja branco */\n        min-width: 150px;\n        display: flex; \n        align-items: center; /* Alinha verticalmente */\n        justify-content: center; /* Alinha horizontalmente */\n        gap: 5px; /* Espaço entre o ícone e o texto */\n    }\n    \n    /* Estilos de cor (a classe {{msg.cor}}-bg adiciona 'green-bg' ou 'red-bg') */\n    .green-bg { background-color: #4CAF50; } /* Verde para Presença */\n    .red-bg { background-color: #F44336; }  /* Vermelho para Ausência */\n</style>\n\n<div class=\"indicador-presenca {{msg.cor}}-bg\">\n    <i class=\"fa fa-user fa-lg\"></i> \n    \n    {{msg.payload}} \n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 870,
+        "y": 2280,
+        "wires": [
+            [
+                "2851e7a3fe9b8075"
+            ]
+        ],
+        "icon": "font-awesome/fa-user-o"
+    },
+    {
+        "id": "98eff85e08edd677",
+        "type": "ui_dropdown",
+        "z": "7d297ab55ff510fd",
+        "name": "Selecionar Modo M3",
+        "label": "Modo Iluminação M3",
+        "tooltip": "",
+        "place": "Select option",
+        "group": "0396738e23a3cf3c",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "1: Reunião (300-500 lux)",
+                "value": 1,
+                "type": "num"
+            },
+            {
+                "label": "2: Estudo (501-750 lux)",
+                "value": 2,
+                "type": "num"
+            },
+            {
+                "label": "3: Personalizado",
+                "value": 3,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 400,
+        "y": 2000,
+        "wires": [
+            [
+                "6f6c4795b2a17e16",
+                "184b77ca7581c64a"
+            ]
+        ]
+    },
+    {
+        "id": "6f6c4795b2a17e16",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Modo M3",
+        "func": "// O payload que chega é o número do modo (\"1\", \"2\" ou \"3\").\nlet modoSelecionado = msg.payload; \n\nflow.set('mesa3_modo', modoSelecionado); \n\nmsg.payload = modoSelecionado; \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 2000,
+        "wires": [
+            [
+                "137d352278088101",
+                "e1eee6691fdbe29c",
+                "d7846d755c8b52f7"
+            ]
+        ]
+    },
+    {
+        "id": "137d352278088101",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Sugestão P_M3",
+        "func": "// Define os limites de Lux para cada modo\nconst LIMITES = {\n    '1': { nome: 'Reunião', min: 300, max: 500 }, \n    '2': { nome: 'Estudo', min: 501, max: 750 } \n};\n\n// 1. Tenta obter o Lux do payload que chegou\nlet currentLux = parseFloat(msg.payload);\nlet isLuxTrigger = (msg.topic === 'mesa3/lux');\n\n// Verifica se o payload é válido (se veio um número > 0)\nlet luxInPayloadIsValid = !isNaN(currentLux) && currentLux > 0;\n\n// Se a mensagem não veio do sensor LUX E o payload não é válido, busca a última leitura\nif (!isLuxTrigger && !luxInPayloadIsValid) {\n    currentLux = flow.get('mesa3_last_lux'); \n}\n\n// 2. Obtém o modo escolhido\nlet currentMode = flow.get('mesa3_modo') || '1'; \n\nif (isNaN(currentLux) || currentLux <= 0) {\n    // Se o Lux for inválido, só interrompe se NÃO for Modo Manual\n    if (currentMode !== '3') {\n        msg.payload = \"Aguardando leitura válida do sensor de Lux...\";\n        return msg;\n    }\n} \n\n// 3. Salva a ÚLTIMA leitura de Lux no contexto\nif (isLuxTrigger && luxInPayloadIsValid) {\n    flow.set('mesa3_last_lux', currentLux);\n}\n\n// --- Lógica de Sugestão ---\nlet suggestion = \"AJUSTE LIVRE\";\nlet modeData = LIMITES[currentMode];\nlet currentLuxFixed = currentLux.toFixed(0); \n\nif (currentMode === '3') {\n    // LÓGICA DO MODO MANUAL: Ajuste Livre\n    suggestion = \"Ajuste Livre (Persiana manual, controle de cor/intensidade)\";\n    \n} else if (modeData) {\n    // Lógica para os Modos Automáticos (1 e 2)\n    let range = `${modeData.min}-${modeData.max} lx`;\n\n    if (currentLux < modeData.min) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx < Ideal ${range}. ABRIR PERSIANAS.`;\n    } else if (currentLux > modeData.max) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx > Ideal ${range}. FECHAR PERSIANAS.`;\n    } else {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx OK (${range}). PERSIANAS OK.`;\n    }\n} \n\nmsg.payload = suggestion;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 2140,
+        "wires": [
+            [
+                "aaeb33e89c734a5a"
+            ]
+        ]
+    },
+    {
+        "id": "aaeb33e89c734a5a",
+        "type": "ui_text",
+        "z": "7d297ab55ff510fd",
+        "group": "0396738e23a3cf3c",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "AÇÃO P_M3",
+        "label": "Ajuste Persiana M3",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "Verdana,Verdana,Geneva,sans-serif",
+        "fontSize": "12",
+        "color": "#ffffff",
+        "x": 1250,
+        "y": 2020,
+        "wires": []
+    },
+    {
+        "id": "1e718c9bcdbafa9b",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Lux Alvo M3",
+        "func": "// Código no nó 'Armazenar Lux Alvo M1'\n\n// Salva o valor digitado pelo usuário na chave de contexto\nflow.set('mesa3_lux_alvo', msg.payload);\n\n// Faça com que a mensagem dispare o nó de Sugestão\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 2060,
+        "wires": [
+            [
+                "137d352278088101"
+            ]
+        ]
+    },
+    {
+        "id": "80db921afa128f9d",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "INIT Modo Leitura",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1",
+        "payloadType": "num",
+        "x": 150,
+        "y": 2000,
+        "wires": [
+            [
+                "98eff85e08edd677"
+            ]
+        ]
+    },
+    {
+        "id": "978b9ef77fcb1fb9",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "0396738e23a3cf3c",
+        "name": "Lâmpada M3",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    .single-lamp-group {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 5px;\n    }\n    .lamp-circle {\n        height: 80px;\n        width: 80px;\n        border-radius: 50%;\n        margin: 0 5px;\n        transition: background-color 0.3s, box-shadow 0.3s;\n        border: 2px solid #333;\n    }\n</style>\n\n<div id=\"mesa1-lamp\" class=\"single-lamp-group\">\n    <div id=\"color-indicator-m3-l1\" class=\"lamp-circle\"></div>\n    <div id=\"color-indicator-m3-l2\" class=\"lamp-circle\"></div>\n</div>\n\n<script>\n    (function(scope) {\n        let circle1 = document.getElementById('color-indicator-m3-l1');\n        let circle2 = document.getElementById('color-indicator-m3-l2');\n\n        function rgbToCss(r, g, b) {\n            return 'rgb(' + r + ', ' + g + ', ' + b + ')';\n        }\n\n        scope.$watch('msg', function(msg) {\n            let r = 255, g = 255, b = 255;\n            let status = 0;\n\n            if (msg && msg.payload && typeof msg.payload === 'object') {\n                r = msg.payload.r ?? 255;\n                g = msg.payload.g ?? 255;\n                b = msg.payload.b ?? 255;\n                status = msg.payload.status ?? 0;\n            }\n\n            let finalColor = '#BDBDBD';\n            let boxShadow = 'none';\n\n            if (status === 1) {\n                finalColor = rgbToCss(r, g, b);\n                boxShadow = '0 0 15px ' + finalColor;\n            }\n\n            circle1.style.backgroundColor = finalColor;\n            circle1.style.boxShadow = boxShadow;\n            circle2.style.backgroundColor = finalColor;\n            circle2.style.boxShadow = boxShadow;\n        });\n    })(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1590,
+        "y": 2280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2851e7a3fe9b8075",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle Lâmpada Mesa 3",
+        "func": "const MESA_NUM = 3; // ← 1, 2, 3 ou 4\n\nconst statusPresenca = msg.payload;\nif (statusPresenca !== 'PRESENÇA DETECTADA' && statusPresenca !== 'AUSENTE') return null;\n\nif (statusPresenca === 'AUSENTE') {\n    flow.set('mesa' + MESA_NUM + '_status_principal', 0);\n    msg.payload = { r: 0, g: 0, b: 0, status: 0 };\n    return msg;\n}\n\n// PRESENÇA DETECTADA\nflow.set('mesa' + MESA_NUM + '_status_principal', 1);\nconst modo = Number(flow.get('mesa' + MESA_NUM + '_modo') || 1);\n\n\n\n//if (modo === 3) {\n    // Personalizado: mostra a cor RGB dos sliders\nconst r = flow.get('mesa' + MESA_NUM + '_R') ?? 255;\nconst g = flow.get('mesa' + MESA_NUM + '_G') ?? 255;\nconst b = flow.get('mesa' + MESA_NUM + '_B') ?? 255;\n\n// Leitura ou trabalho: branco no dashboard, CCT físico fica por conta do firmware\nif(r == 0 && g == 0 && b == 0){\n    msg.payload = { r: 255, g: 255, b: 255, status: 1 };\n    return msg;\n}    \n\nmsg.payload = { r, g, b, status: 1 };\nreturn msg;\n//}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1240,
+        "y": 2280,
+        "wires": [
+            [
+                "978b9ef77fcb1fb9"
+            ]
+        ]
+    },
+    {
+        "id": "fd8741d5acc29d18",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Calcula Consumo M3",
+        "func": "// Constante: Potência por mesa (2 lâmpadas × 18W = 36 Watts)\nconst LAMP_WATTAGE = 36;\n// Intervalo de cálculo (1 minuto em horas = 1/60h)\nconst INTERVAL_MINUTES = 1 / 60; \n\n// 1. Obtém o status e consumo\nlet lampStatus = flow.get('mesa3_status_principal') || 0;\nlet currentConsumptionWh = flow.get('mesa3_consumo_total_wh') || 0;\n\nif (lampStatus === 1) {\n    // Lâmpada LIGADA: Calcula e acumula\n    let consumptionIncrement = LAMP_WATTAGE * INTERVAL_MINUTES;\n    currentConsumptionWh += consumptionIncrement;\n    flow.set('mesa3_consumo_total_wh', currentConsumptionWh);\n}\n\n// 2. Formata a mensagem de saída para o gráfico\n// Envia o valor acumulado como um número simples, garantindo o formato FLOAT.\nmsg.payload = parseFloat(currentConsumptionWh.toFixed(3)); \nmsg.topic = \"Consumo Total (Wh)\"; \n    \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 2500,
+        "wires": [
+            [
+                "45ee5f41fc1deece"
+            ]
+        ]
+    },
+    {
+        "id": "1d54f36c17a7d340",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "Inject Time",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 2500,
+        "wires": [
+            [
+                "fd8741d5acc29d18"
+            ]
+        ]
+    },
+    {
+        "id": "e1eee6691fdbe29c",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Desabilitar Controles",
+        "func": "/*let currentMode = flow.get('mesa1_modo'); \nlet disable = (currentMode !== '3'); // 'disable' é TRUE se o modo NÃO for '3' (Personalizado)\nlet controls = [\n    // Sliders RGB\n    \"R mesa 1\",\n    \"G mesa 1\",\n    \"B mesa 1\",\n    // Botões de Intensidade (Assumindo que você os nomeou)\n    \"100%\", // Ajuste se os nomes forem diferentes\n    \"50%\",  // Ajuste se os nomes forem diferentes\n    \"0%\" // Ajuste se os nomes forem diferentes\n];\n\nlet messages = [];\n\n// Cria uma mensagem para cada controle que deve ser ativado ou desativado\nfor (let controlName of controls) {\n    let msg = {\n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(msg);\n}\n\n// Retorna um array de mensagens, que o ui_control processará\nreturn messages;*/\n\nlet currentMode = flow.get('mesa3_modo'); \nlet disable = (currentMode !== '3'); \n\nlet controls = [\n    // Sliders RGB\n    \"R mesa 3\",\n    \"G mesa 3\",\n    \"B mesa 3\",\n    // Botões de Intensidade (Confira os Nomes/Rótulos EXATOS)\n    \"Brilho 100%\", \n    \"Brilho 50%\",  \n    \"Brilho 0%\" // Ajuste este nome para o que você usa (ex: \"0%\" ou \"0% OFF\")\n];\n\nlet messages = [];\n\n// CORREÇÃO: Usando 'controlMsg' para evitar SyntaxError\nfor (let controlName of controls) {\n    let controlMsg = { \n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(controlMsg);\n}\n\n// Retorna o array de mensagens diretamente\nreturn messages;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 920,
+        "y": 1960,
+        "wires": [
+            [
+                "de0a71c72a85c7af"
+            ]
+        ]
+    },
+    {
+        "id": "de0a71c72a85c7af",
+        "type": "ui_ui_control",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle UI M3",
+        "events": "all",
+        "x": 1240,
+        "y": 1960,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "184b77ca7581c64a",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Converter modo mesa 3",
+        "func": "let modo=Number(msg.payload);switch(modo){case 1:msg.payload='leitura';break;case 2:msg.payload='trabalho';break;case 3:msg.payload='personalizado';break;}return msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 1920,
+        "wires": [
+            [
+                "e363f0fca5565f5c"
+            ]
+        ]
+    },
+    {
+        "id": "e363f0fca5565f5c",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT mesa3/modo",
+        "topic": "mesa3/modo",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 820,
+        "y": 1920,
+        "wires": []
+    },
+    {
+        "id": "8caa426b26a4d1dc",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Mesa 3",
+        "label": "Brilho ",
+        "tooltip": "",
+        "group": "0396738e23a3cf3c",
+        "order": 1,
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "outs": "all",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 1310,
+        "y": 2200,
+        "wires": [
+            [
+                "d9f22db81074b4de"
+            ]
+        ]
+    },
+    {
+        "id": "d9f22db81074b4de",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT brilho Mesa3",
+        "topic": "mesa3/personalizado/brilho",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1790,
+        "y": 2200,
+        "wires": []
+    },
+    {
+        "id": "39f7de8df0e251e0",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "R mesa 3",
+        "label": "R: {{value}}",
+        "tooltip": "",
+        "group": "0396738e23a3cf3c",
+        "order": 5,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "outs": "all",
+        "topic": "r",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 2360,
+        "wires": [
+            [
+                "2a171d8c65536131",
+                "dfccf155506e549d"
+            ]
+        ]
+    },
+    {
+        "id": "74a9705d2032094b",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "G mesa 3",
+        "label": "G: {{value}}",
+        "tooltip": "",
+        "group": "0396738e23a3cf3c",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "g",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 2400,
+        "wires": [
+            [
+                "2a171d8c65536131",
+                "39d6f00682889742"
+            ]
+        ]
+    },
+    {
+        "id": "af4afd8f18f72203",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "B mesa 3",
+        "label": "B: {{value}}",
+        "tooltip": "",
+        "group": "0396738e23a3cf3c",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "b",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 2440,
+        "wires": [
+            [
+                "2a171d8c65536131",
+                "91e9166ef8bebf61"
+            ]
+        ]
+    },
+    {
+        "id": "2a171d8c65536131",
+        "type": "join",
+        "z": "7d297ab55ff510fd",
+        "name": "Juntar RGB M3",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "1",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 990,
+        "y": 2360,
+        "wires": [
+            [
+                "dbb955506da9b7b5",
+                "0d306dbe4e741141"
+            ]
+        ]
+    },
+    {
+        "id": "dbb955506da9b7b5",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Formatar RGB",
+        "func": "// Lê do Join (valor atual do slider) + flow context (outros canais)\n\nlet r = (msg.payload?.r) ?? flow.get('mesa3_R') ?? 255;\nlet g = (msg.payload?.g) ?? flow.get('mesa3_G') ?? 255;\nlet b = (msg.payload?.b) ?? flow.get('mesa3_B') ?? 255;\n\n// Se a lâmpada estiver desligada, não envia\nlet estado = flow.get('mesa3_status_principal') ?? 0;\nif (estado === 0) return null;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\n// Se RGB 0,0,0 → mostrar branco, pois terá mudança de modo e voltará ao controle automático \nif (r === 0 && g === 0 && b === 0) {\n    r = 255; g = 255; b = 255;\n}\n\nmsg.payload = { r: r, g: g, b: b, status: 1 };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 2360,
+        "wires": [
+            [
+                "978b9ef77fcb1fb9"
+            ]
+        ]
+    },
+    {
+        "id": "0624efad964efbf9",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 3 RGB Set",
+        "topic": "mesa3/luz/rgb/set",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1450,
+        "y": 2480,
+        "wires": []
+    },
+    {
+        "id": "dfccf155506e549d",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar R Mesa 3",
+        "func": "flow.set('mesa3_R', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa3_R') ?? 0;\nlet g = flow.get('mesa3_G') ?? 0;\nlet b = flow.get('mesa3_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa3/luz/rgb/set\";\nnode.warn(`Mesa3 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 2440,
+        "wires": [
+            [
+                "0624efad964efbf9"
+            ]
+        ]
+    },
+    {
+        "id": "39d6f00682889742",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar G Mesa 3",
+        "func": "flow.set('mesa3_G', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa3_R') ?? 0;\nlet g = flow.get('mesa3_G') ?? 0;\nlet b = flow.get('mesa3_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa3/luz/rgb/set\";\nnode.warn(`Mesa3 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 2480,
+        "wires": [
+            [
+                "0624efad964efbf9"
+            ]
+        ]
+    },
+    {
+        "id": "91e9166ef8bebf61",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar B Mesa 3",
+        "func": "flow.set('mesa3_B', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa3_R') ?? 0;\nlet g = flow.get('mesa3_G') ?? 0;\nlet b = flow.get('mesa3_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa3/luz/rgb/set\";\nnode.warn(`Mesa3 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 2520,
+        "wires": [
+            [
+                "0624efad964efbf9"
+            ]
+        ]
+    },
+    {
+        "id": "0d306dbe4e741141",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "RGB",
+        "func": "// Espera payload do Join no formato: { r: ..., g: ..., b: ... }\nlet r = msg.payload.r ?? msg.payload.R ?? 0;\nlet g = msg.payload.g ?? msg.payload.G ?? 0;\nlet b = msg.payload.b ?? msg.payload.B ?? 0;\n\n// Brilho = componente Value do HSV: max(R,G,B)\n// Consistente com o cálculo do firmware e com o color picker\nlet brilho = Math.max(r, g, b);\n\n// Limita ao range do slider (0-254)\nbrilho = Math.max(0, Math.min(254, brilho));\n\n// Atualiza o slider de brilho no dashboard\nreturn {\n    payload: brilho,\n    ui: {\n        name: \"Brilho Mesa 3\"\n    }\n};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 2200,
+        "wires": [
+            [
+                "8caa426b26a4d1dc"
+            ]
+        ]
+    },
+    {
+        "id": "d7846d755c8b52f7",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Zerar RGB ao mudar de modo",
+        "func": "// Modo recém-selecionado\nlet modoAtual = msg.payload;\n\n// Modo anterior\nlet modoAnterior = flow.get('mesa3_modo_anterior');\n\n// Atualiza o modo anterior\nflow.set('mesa3_modo_anterior', modoAtual);\n\n// Se não houve mudança real, não faz nada\nif (modoAtual === modoAnterior || modoAtual === 3) {\n    return null;\n}\n\n// Lê valores atuais de RGB\n/*\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n// Se já estiver tudo zerado, não faz nada\n\nif (r === 0 && g === 0 && b === 0) {\n    return null;\n}\n*/\n\n// Zera os valores no contexto\nflow.set('mesa3_R', 0);\nflow.set('mesa3_G', 0);\nflow.set('mesa3_B', 0);\n\n// Envia comandos para zerar as barrinhas do dashboard\nreturn [\n    { payload: 0, ui: { name: \"R mesa 3\" } },\n    { payload: 0, ui: { name: \"G mesa 3\" } },\n    { payload: 0, ui: { name: \"B mesa 3\" } },\n];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 2020,
+        "wires": [
+            [
+                "39f7de8df0e251e0",
+                "74a9705d2032094b",
+                "af4afd8f18f72203",
+                "8caa426b26a4d1dc",
+                "978b9ef77fcb1fb9"
+            ]
+        ]
+    },
+    {
+        "id": "2e59896011439096",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Estado M1",
+        "topic": "mesa1/brilho/estado",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 780,
+        "y": 660,
+        "wires": [
+            [
+                "3e13aa6281638a2f"
+            ]
+        ]
+    },
+    {
+        "id": "3e13aa6281638a2f",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Num Brilho M1",
+        "func": "msg.payload = parseInt(msg.payload) || 0;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1180,
+        "y": 660,
+        "wires": [
+            [
+                "070e3e7f3be88112"
+            ]
+        ]
+    },
+    {
+        "id": "edf0c3603d953e3e",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Estado M2",
+        "topic": "mesa2/brilho/estado",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 960,
+        "y": 1460,
+        "wires": [
+            [
+                "74b65c6e312d20d7"
+            ]
+        ]
+    },
+    {
+        "id": "74b65c6e312d20d7",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Num Brilho M2",
+        "func": "msg.payload = parseInt(msg.payload) || 0;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1160,
+        "y": 1460,
+        "wires": [
+            [
+                "ed786058e5707e22"
+            ]
+        ]
+    },
+    {
+        "id": "9ccb6a02b39dca1c",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Estado M3",
+        "topic": "mesa3/brilho/estado",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 960,
+        "y": 2160,
+        "wires": [
+            [
+                "a425fd2c1d772e95"
+            ]
+        ]
+    },
+    {
+        "id": "a425fd2c1d772e95",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Num Brilho M3",
+        "func": "msg.payload = parseInt(msg.payload) || 0;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1160,
+        "y": 2160,
+        "wires": [
+            [
+                "8caa426b26a4d1dc"
+            ]
+        ]
+    },
+    {
+        "id": "c89d35f15f97298c",
+        "type": "ui_chart",
+        "z": "7d297ab55ff510fd",
+        "name": "Consumo Total (Wh)",
+        "group": "402e0abfce080e7f",
+        "order": 12,
+        "width": "3",
+        "height": "3",
+        "label": "Consumo Total (Wh)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "5 Wh",
+        "removeOlder": "24",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#ffffff",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 800,
+        "y": 3220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "03a86fa0ff5bfd70",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 4 Lux (mesa4/lux)",
+        "topic": "mesa4/lux",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 2860,
+        "wires": [
+            [
+                "506ffea2c800980a",
+                "a839a1458dae48f6"
+            ]
+        ]
+    },
+    {
+        "id": "506ffea2c800980a",
+        "type": "ui_gauge",
+        "z": "7d297ab55ff510fd",
+        "name": "Nível Luz Mesa 4",
+        "group": "402e0abfce080e7f",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "gtype": "gage",
+        "title": "Luminosidade (Mesa 4)",
+        "label": "lux",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1000",
+        "colors": [
+            "#505050",
+            "#e6e600",
+            "#00ff00"
+        ],
+        "seg1": "200",
+        "seg2": "600",
+        "diff": false,
+        "className": "",
+        "x": 490,
+        "y": 2920,
+        "wires": []
+    },
+    {
+        "id": "569f69d984aec7d3",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "402e0abfce080e7f",
+        "name": "Detector de Presença M4",
+        "order": 4,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    /* Estilo básico para o container */\n    .indicador-presenca {\n        padding: 8px;\n        border-radius: 4px;\n        text-align: center;\n        font-weight: bold;\n        color: white; /* Garante que o texto seja branco */\n        min-width: 150px;\n        display: flex; \n        align-items: center; /* Alinha verticalmente */\n        justify-content: center; /* Alinha horizontalmente */\n        gap: 5px; /* Espaço entre o ícone e o texto */\n    }\n    \n    /* Estilos de cor (a classe {{msg.cor}}-bg adiciona 'green-bg' ou 'red-bg') */\n    .green-bg { background-color: #4CAF50; } /* Verde para Presença */\n    .red-bg { background-color: #F44336; }  /* Vermelho para Ausência */\n</style>\n\n<div class=\"indicador-presenca {{msg.cor}}-bg\">\n    <i class=\"fa fa-user fa-lg\"></i> \n    \n    {{msg.payload}} \n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 870,
+        "y": 3000,
+        "wires": [
+            [
+                "82294744417f4e0f"
+            ]
+        ],
+        "icon": "font-awesome/fa-user-o"
+    },
+    {
+        "id": "3e1df06db0d04869",
+        "type": "ui_dropdown",
+        "z": "7d297ab55ff510fd",
+        "name": "Selecionar Modo M4",
+        "label": "Modo Iluminação M4",
+        "tooltip": "",
+        "place": "Select option",
+        "group": "402e0abfce080e7f",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "1: Reunião (300-500 lux)",
+                "value": 1,
+                "type": "num"
+            },
+            {
+                "label": "2: Estudo (501-750 lux)",
+                "value": 2,
+                "type": "num"
+            },
+            {
+                "label": "3: Personalizado",
+                "value": 3,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 400,
+        "y": 2720,
+        "wires": [
+            [
+                "ee9048ba1c9523e2",
+                "b709bd0cfbac7233"
+            ]
+        ]
+    },
+    {
+        "id": "ee9048ba1c9523e2",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Modo M4",
+        "func": "// O payload que chega é o número do modo (\"1\", \"2\" ou \"3\").\nlet modoSelecionado = msg.payload; \n\nflow.set('mesa4_modo', modoSelecionado); \n\nmsg.payload = modoSelecionado; \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 2720,
+        "wires": [
+            [
+                "a839a1458dae48f6",
+                "e27a799b956c111e",
+                "22f1966e305d754f"
+            ]
+        ]
+    },
+    {
+        "id": "a839a1458dae48f6",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Sugestão P_M4",
+        "func": "// Define os limites de Lux para cada modo\nconst LIMITES = {\n    '1': { nome: 'Reunião', min: 300, max: 500 }, \n    '2': { nome: 'Estudo', min: 501, max: 750 } \n};\n\n// 1. Tenta obter o Lux do payload que chegou\nlet currentLux = parseFloat(msg.payload);\nlet isLuxTrigger = (msg.topic === 'mesa4/lux');\n\n// Verifica se o payload é válido (se veio um número > 0)\nlet luxInPayloadIsValid = !isNaN(currentLux) && currentLux > 0;\n\n// Se a mensagem não veio do sensor LUX E o payload não é válido, busca a última leitura\nif (!isLuxTrigger && !luxInPayloadIsValid) {\n    currentLux = flow.get('mesa4_last_lux'); \n}\n\n// 2. Obtém o modo escolhido\nlet currentMode = flow.get('mesa4_modo') || '1'; \n\nif (isNaN(currentLux) || currentLux <= 0) {\n    // Se o Lux for inválido, só interrompe se NÃO for Modo Manual\n    if (currentMode !== '3') {\n        msg.payload = \"Aguardando leitura válida do sensor de Lux...\";\n        return msg;\n    }\n} \n\n// 3. Salva a ÚLTIMA leitura de Lux no contexto\nif (isLuxTrigger && luxInPayloadIsValid) {\n    flow.set('mesa4_last_lux', currentLux);\n}\n\n// --- Lógica de Sugestão ---\nlet suggestion = \"AJUSTE LIVRE\";\nlet modeData = LIMITES[currentMode];\nlet currentLuxFixed = currentLux.toFixed(0); \n\nif (currentMode === '3') {\n    // LÓGICA DO MODO MANUAL: Ajuste Livre\n    suggestion = \"Ajuste Livre (Persiana manual, controle de cor/intensidade)\";\n    \n} else if (modeData) {\n    // Lógica para os Modos Automáticos (1 e 2)\n    let range = `${modeData.min}-${modeData.max} lx`;\n\n    if (currentLux < modeData.min) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx < Ideal ${range}. ABRIR PERSIANAS.`;\n    } else if (currentLux > modeData.max) {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx > Ideal ${range}. FECHAR PERSIANAS.`;\n    } else {\n        suggestion = `${modeData.nome} | ${currentLuxFixed} lx OK (${range}). PERSIANAS OK.`;\n    }\n} \n\nmsg.payload = suggestion;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 2860,
+        "wires": [
+            [
+                "32246e80bed59536"
+            ]
+        ]
+    },
+    {
+        "id": "32246e80bed59536",
+        "type": "ui_text",
+        "z": "7d297ab55ff510fd",
+        "group": "402e0abfce080e7f",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "AÇÃO P_M4",
+        "label": "Ajuste Persiana M4",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "Verdana,Verdana,Geneva,sans-serif",
+        "fontSize": "12",
+        "color": "#ffffff",
+        "x": 1250,
+        "y": 2740,
+        "wires": []
+    },
+    {
+        "id": "453b09343f33bacc",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Armazenar Lux Alvo M4",
+        "func": "// Código no nó 'Armazenar Lux Alvo M1'\n\n// Salva o valor digitado pelo usuário na chave de contexto\nflow.set('mesa4_lux_alvo', msg.payload);\n\n// Faça com que a mensagem dispare o nó de Sugestão\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 2780,
+        "wires": [
+            [
+                "a839a1458dae48f6"
+            ]
+        ]
+    },
+    {
+        "id": "e8dab1641059e339",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "INIT Modo Leitura",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1",
+        "payloadType": "num",
+        "x": 150,
+        "y": 2720,
+        "wires": [
+            [
+                "3e1df06db0d04869"
+            ]
+        ]
+    },
+    {
+        "id": "f794618684969ea3",
+        "type": "ui_template",
+        "z": "7d297ab55ff510fd",
+        "group": "402e0abfce080e7f",
+        "name": "Lâmpada M4",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "format": "<style>\n    .single-lamp-group {\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 5px;\n    }\n    .lamp-circle {\n        height: 80px;\n        width: 80px;\n        border-radius: 50%;\n        margin: 0 5px;\n        transition: background-color 0.3s, box-shadow 0.3s;\n        border: 2px solid #333;\n    }\n</style>\n\n<div id=\"mesa1-lamp\" class=\"single-lamp-group\">\n    <div id=\"color-indicator-m4-l1\" class=\"lamp-circle\"></div>\n    <div id=\"color-indicator-m4-l2\" class=\"lamp-circle\"></div>\n</div>\n\n<script>\n    (function(scope) {\n        let circle1 = document.getElementById('color-indicator-m4-l1');\n        let circle2 = document.getElementById('color-indicator-m4-l2');\n\n        function rgbToCss(r, g, b) {\n            return 'rgb(' + r + ', ' + g + ', ' + b + ')';\n        }\n\n        scope.$watch('msg', function(msg) {\n            let r = 255, g = 255, b = 255;\n            let status = 0;\n\n            if (msg && msg.payload && typeof msg.payload === 'object') {\n                r = msg.payload.r ?? 255;\n                g = msg.payload.g ?? 255;\n                b = msg.payload.b ?? 255;\n                status = msg.payload.status ?? 0;\n            }\n\n            let finalColor = '#BDBDBD';\n            let boxShadow = 'none';\n\n            if (status === 1) {\n                finalColor = rgbToCss(r, g, b);\n                boxShadow = '0 0 15px ' + finalColor;\n            }\n\n            circle1.style.backgroundColor = finalColor;\n            circle1.style.boxShadow = boxShadow;\n            circle2.style.backgroundColor = finalColor;\n            circle2.style.boxShadow = boxShadow;\n        });\n    })(scope);\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1590,
+        "y": 3000,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "82294744417f4e0f",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle Lâmpada Mesa 4",
+        "func": "const MESA_NUM = 4; // ← 1, 2, 3 ou 4\n\nconst statusPresenca = msg.payload;\nif (statusPresenca !== 'PRESENÇA DETECTADA' && statusPresenca !== 'AUSENTE') return null;\n\nif (statusPresenca === 'AUSENTE') {\n    flow.set('mesa' + MESA_NUM + '_status_principal', 0);\n    msg.payload = { r: 0, g: 0, b: 0, status: 0 };\n    return msg;\n}\n\n// PRESENÇA DETECTADA\nflow.set('mesa' + MESA_NUM + '_status_principal', 1);\nconst modo = Number(flow.get('mesa' + MESA_NUM + '_modo') || 1);\n\n\n\n//if (modo === 3) {\n    // Personalizado: mostra a cor RGB dos sliders\nconst r = flow.get('mesa' + MESA_NUM + '_R') ?? 255;\nconst g = flow.get('mesa' + MESA_NUM + '_G') ?? 255;\nconst b = flow.get('mesa' + MESA_NUM + '_B') ?? 255;\n\n// Leitura ou trabalho: branco no dashboard, CCT físico fica por conta do firmware\nif(r == 0 && g == 0 && b == 0){\n    msg.payload = { r: 255, g: 255, b: 255, status: 1 };\n    return msg;\n}    \n\nmsg.payload = { r, g, b, status: 1 };\nreturn msg;\n//}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1240,
+        "y": 3000,
+        "wires": [
+            [
+                "f794618684969ea3"
+            ]
+        ]
+    },
+    {
+        "id": "71328d69e87f3daa",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Calcula Consumo M4",
+        "func": "// Constante: Potência por mesa (2 lâmpadas × 18W = 36 Watts)\nconst LAMP_WATTAGE = 36;\n// Intervalo de cálculo (1 minuto em horas = 1/60h)\nconst INTERVAL_MINUTES = 1 / 60; \n\n// 1. Obtém o status e consumo\nlet lampStatus = flow.get('mesa4_status_principal') || 0;\nlet currentConsumptionWh = flow.get('mesa4_consumo_total_wh') || 0;\n\nif (lampStatus === 1) {\n    // Lâmpada LIGADA: Calcula e acumula\n    let consumptionIncrement = LAMP_WATTAGE * INTERVAL_MINUTES;\n    currentConsumptionWh += consumptionIncrement;\n    flow.set('mesa4_consumo_total_wh', currentConsumptionWh);\n}\n\n// 2. Formata a mensagem de saída para o gráfico\n// Envia o valor acumulado como um número simples, garantindo o formato FLOAT.\nmsg.payload = parseFloat(currentConsumptionWh.toFixed(3)); \nmsg.topic = \"Consumo Total (Wh)\"; \n    \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 3220,
+        "wires": [
+            [
+                "c89d35f15f97298c"
+            ]
+        ]
+    },
+    {
+        "id": "ff957f889c81e1ce",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "Inject Time",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 3220,
+        "wires": [
+            [
+                "71328d69e87f3daa"
+            ]
+        ]
+    },
+    {
+        "id": "e27a799b956c111e",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Desabilitar Controles",
+        "func": "/*let currentMode = flow.get('mesa1_modo'); \nlet disable = (currentMode !== '3'); // 'disable' é TRUE se o modo NÃO for '3' (Personalizado)\nlet controls = [\n    // Sliders RGB\n    \"R mesa 1\",\n    \"G mesa 1\",\n    \"B mesa 1\",\n    // Botões de Intensidade (Assumindo que você os nomeou)\n    \"100%\", // Ajuste se os nomes forem diferentes\n    \"50%\",  // Ajuste se os nomes forem diferentes\n    \"0%\" // Ajuste se os nomes forem diferentes\n];\n\nlet messages = [];\n\n// Cria uma mensagem para cada controle que deve ser ativado ou desativado\nfor (let controlName of controls) {\n    let msg = {\n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(msg);\n}\n\n// Retorna um array de mensagens, que o ui_control processará\nreturn messages;*/\n\nlet currentMode = flow.get('mesa4_modo'); \nlet disable = (currentMode !== '3'); \n\nlet controls = [\n    // Sliders RGB\n    \"R mesa 4\",\n    \"G mesa 4\",\n    \"B mesa 4\",\n    // Botões de Intensidade (Confira os Nomes/Rótulos EXATOS)\n    \"Brilho 100%\", \n    \"Brilho 50%\",  \n    \"Brilho 0%\" // Ajuste este nome para o que você usa (ex: \"0%\" ou \"0% OFF\")\n];\n\nlet messages = [];\n\n// CORREÇÃO: Usando 'controlMsg' para evitar SyntaxError\nfor (let controlName of controls) {\n    let controlMsg = { \n        ui: {\n            name: controlName,\n            disabled: disable \n        }\n    };\n    messages.push(controlMsg);\n}\n\n// Retorna o array de mensagens diretamente\nreturn messages;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 920,
+        "y": 2680,
+        "wires": [
+            [
+                "a4f22c365e037cc8"
+            ]
+        ]
+    },
+    {
+        "id": "a4f22c365e037cc8",
+        "type": "ui_ui_control",
+        "z": "7d297ab55ff510fd",
+        "name": "Controle UI M4",
+        "events": "all",
+        "x": 1240,
+        "y": 2680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b709bd0cfbac7233",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Converter modo mesa 4",
+        "func": "let modo=Number(msg.payload);switch(modo){case 1:msg.payload='leitura';break;case 2:msg.payload='trabalho';break;case 3:msg.payload='personalizado';break;}return msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 2640,
+        "wires": [
+            [
+                "296442624f899cbb"
+            ]
+        ]
+    },
+    {
+        "id": "296442624f899cbb",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT mesa4/modo",
+        "topic": "mesa4/modo",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 820,
+        "y": 2640,
+        "wires": []
+    },
+    {
+        "id": "961c4de64d5b4fac",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Mesa 4",
+        "label": "Brilho ",
+        "tooltip": "",
+        "group": "402e0abfce080e7f",
+        "order": 1,
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "outs": "all",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 1310,
+        "y": 2920,
+        "wires": [
+            [
+                "ab160f45121d4454"
+            ]
+        ]
+    },
+    {
+        "id": "ab160f45121d4454",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "MQTT brilho Mesa4",
+        "topic": "mesa4/personalizado/brilho",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1790,
+        "y": 2920,
+        "wires": []
+    },
+    {
+        "id": "f42677bab2651617",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "R mesa 4",
+        "label": "R: {{value}}",
+        "tooltip": "",
+        "group": "402e0abfce080e7f",
+        "order": 5,
+        "width": "0",
+        "height": "0",
+        "passthru": true,
+        "outs": "all",
+        "topic": "r",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 3080,
+        "wires": [
+            [
+                "a0dd55b183f18a66",
+                "8a19ffbd522e414f"
+            ]
+        ]
+    },
+    {
+        "id": "c813a8a90c035612",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "G mesa 4",
+        "label": "G: {{value}}",
+        "tooltip": "",
+        "group": "402e0abfce080e7f",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "g",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 3120,
+        "wires": [
+            [
+                "a0dd55b183f18a66",
+                "7755b71daa3daf38"
+            ]
+        ]
+    },
+    {
+        "id": "a908ab75661bd75c",
+        "type": "ui_slider",
+        "z": "7d297ab55ff510fd",
+        "name": "B mesa 4",
+        "label": "B: {{value}}",
+        "tooltip": "",
+        "group": "402e0abfce080e7f",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "b",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 700,
+        "y": 3160,
+        "wires": [
+            [
+                "a0dd55b183f18a66",
+                "f50afcaf781a0fd3"
+            ]
+        ]
+    },
+    {
+        "id": "a0dd55b183f18a66",
+        "type": "join",
+        "z": "7d297ab55ff510fd",
+        "name": "Juntar RGB M4",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "1",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 990,
+        "y": 3080,
+        "wires": [
+            [
+                "06d291ae0ac6493c",
+                "fc57af7d48145869"
+            ]
+        ]
+    },
+    {
+        "id": "06d291ae0ac6493c",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Formatar RGB",
+        "func": "// Lê do Join (valor atual do slider) + flow context (outros canais)\n\nlet r = (msg.payload?.r) ?? flow.get('mesa4_R') ?? 255;\nlet g = (msg.payload?.g) ?? flow.get('mesa4_G') ?? 255;\nlet b = (msg.payload?.b) ?? flow.get('mesa4_B') ?? 255;\n\n// Se a lâmpada estiver desligada, não envia\nlet estado = flow.get('mesa4_status_principal') ?? 0;\nif (estado === 0) return null;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\n// Se RGB 0,0,0 → mostrar branco, pois terá mudança de modo e voltará ao controle automático \nif (r === 0 && g === 0 && b === 0) {\n    r = 255; g = 255; b = 255;\n}\n\nmsg.payload = { r: r, g: g, b: b, status: 1 };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 3080,
+        "wires": [
+            [
+                "f794618684969ea3"
+            ]
+        ]
+    },
+    {
+        "id": "77c4cf13da39bfbb",
+        "type": "mqtt out",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 4 RGB Set",
+        "topic": "mesa4/luz/rgb/set",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "25c41dfcb7c19c80",
+        "x": 1450,
+        "y": 3200,
+        "wires": []
+    },
+    {
+        "id": "8a19ffbd522e414f",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar R Mesa 4",
+        "func": "flow.set('mesa4_R', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa4_R') ?? 0;\nlet g = flow.get('mesa4_G') ?? 0;\nlet b = flow.get('mesa4_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa4/luz/rgb/set\";\nnode.warn(`Mesa4 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 3160,
+        "wires": [
+            [
+                "77c4cf13da39bfbb"
+            ]
+        ]
+    },
+    {
+        "id": "7755b71daa3daf38",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar G Mesa 4",
+        "func": "flow.set('mesa4_G', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa4_R') ?? 0;\nlet g = flow.get('mesa4_G') ?? 0;\nlet b = flow.get('mesa4_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa4/luz/rgb/set\";\nnode.warn(`Mesa4 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 3200,
+        "wires": [
+            [
+                "77c4cf13da39bfbb"
+            ]
+        ]
+    },
+    {
+        "id": "f50afcaf781a0fd3",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Processar B Mesa 4",
+        "func": "flow.set('mesa4_B', parseInt(msg.payload));\n\n//let r = flow.get('mesa1_R') ?? 255;\n//let g = flow.get('mesa1_G') ?? 255;\n//let b = flow.get('mesa1_B') ?? 255;\n\nlet r = flow.get('mesa4_R') ?? 0;\nlet g = flow.get('mesa4_G') ?? 0;\nlet b = flow.get('mesa4_B') ?? 0;\n\n//if (isNaN(r) || r < 0 || r > 255) r = 255;\n//if (isNaN(g) || g < 0 || g > 255) g = 255;\n//if (isNaN(b) || b < 0 || b > 255) b = 255;\n\nif (isNaN(r) || r < 0 || r > 255) r = 0;\nif (isNaN(g) || g < 0 || g > 255) g = 0;\nif (isNaN(b) || b < 0 || b > 255) b = 0;\n\nmsg.payload = `${r},${g},${b}`;\nmsg.topic = \"mesa4/luz/rgb/set\";\nnode.warn(`Mesa4 RGB: (${r},${g},${b})`);\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 3240,
+        "wires": [
+            [
+                "77c4cf13da39bfbb"
+            ]
+        ]
+    },
+    {
+        "id": "fc57af7d48145869",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "RGB",
+        "func": "// Espera payload do Join no formato: { r: ..., g: ..., b: ... }\nlet r = msg.payload.r ?? msg.payload.R ?? 0;\nlet g = msg.payload.g ?? msg.payload.G ?? 0;\nlet b = msg.payload.b ?? msg.payload.B ?? 0;\n\n// Brilho = componente Value do HSV: max(R,G,B)\n// Consistente com o cálculo do firmware e com o color picker\nlet brilho = Math.max(r, g, b);\n\n// Limita ao range do slider (0-254)\nbrilho = Math.max(0, Math.min(254, brilho));\n\n// Atualiza o slider de brilho no dashboard\nreturn {\n    payload: brilho,\n    ui: {\n        name: \"Brilho Mesa 4\"\n    }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 2920,
+        "wires": [
+            [
+                "961c4de64d5b4fac"
+            ]
+        ]
+    },
+    {
+        "id": "22f1966e305d754f",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Zerar RGB ao mudar de modo",
+        "func": "// Modo recém-selecionado\nlet modoAtual = msg.payload;\n\n// Modo anterior\nlet modoAnterior = flow.get('mesa4_modo_anterior');\n\n// Atualiza o modo anterior\nflow.set('mesa4_modo_anterior', modoAtual);\n\n// Se não houve mudança real, não faz nada\nif (modoAtual === modoAnterior || modoAtual === 3) {\n    return null;\n}\n\n// Lê valores atuais de RGB\n/*\nlet r = flow.get('mesa1_R') ?? 0;\nlet g = flow.get('mesa1_G') ?? 0;\nlet b = flow.get('mesa1_B') ?? 0;\n\n// Se já estiver tudo zerado, não faz nada\n\nif (r === 0 && g === 0 && b === 0) {\n    return null;\n}\n*/\n\n// Zera os valores no contexto\nflow.set('mesa4_R', 0);\nflow.set('mesa4_G', 0);\nflow.set('mesa4_B', 0);\n\n// Envia comandos para zerar as barrinhas do dashboard\nreturn [\n    { payload: 0, ui: { name: \"R mesa 4\" } },\n    { payload: 0, ui: { name: \"G mesa 4\" } },\n    { payload: 0, ui: { name: \"B mesa 4\" } },\n];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 2740,
+        "wires": [
+            [
+                "f42677bab2651617",
+                "c813a8a90c035612",
+                "a908ab75661bd75c",
+                "961c4de64d5b4fac",
+                "f794618684969ea3"
+            ]
+        ]
+    },
+    {
+        "id": "aca08f371bdccc8c",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Brilho Estado M4",
+        "topic": "mesa4/brilho/estado",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 960,
+        "y": 2880,
+        "wires": [
+            [
+                "c0fa643156c50fe3"
+            ]
+        ]
+    },
+    {
+        "id": "c0fa643156c50fe3",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Num Brilho M4",
+        "func": "msg.payload = parseInt(msg.payload) || 0;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1160,
+        "y": 2880,
+        "wires": [
+            [
+                "961c4de64d5b4fac"
+            ]
+        ]
+    },
+    {
+        "id": "c03fbe47c3b33d7b",
+        "type": "inject",
+        "z": "7d297ab55ff510fd",
+        "name": "Tick 1s Corredor",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "_tick",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 280,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "7b2963481aa67090",
+        "type": "ui_toast",
+        "z": "7d297ab55ff510fd",
+        "position": "top right",
+        "displayTime": "180",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "Ok",
+        "cancel": "Cancel",
+        "raw": true,
+        "className": "",
+        "topic": "",
+        "name": "Aviso MQTT",
+        "x": 950,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "b15cf4d9dab9d9fb",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "ESP32 Status",
+        "topic": "esp32/status",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 1,
+        "inputs": 0,
+        "x": 470,
+        "y": 200,
+        "wires": [
+            [
+                "c7018dad5ad7bb09"
+            ]
+        ]
+    },
+    {
+        "id": "c7018dad5ad7bb09",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Aviso ESP32",
+        "func": "if (msg.payload === 'offline') {\n    msg.payload = '⚠️ Sistema desconectado. Aguarde antes de fazer alterações.';\n    msg.displayTime = 0;   // ← fica na tela indefinidamente\n    msg.position = 'top center';\n    return msg;\n}\nif (msg.payload === 'online') {\n    msg.payload = '✅ Sistema conectado. Aguarde 15 segundos para fazer a escolha.';\n    msg.displayTime = 0;  // ← some após 10 s (ou clique no ✕)\n    msg.position = 'top center';\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 710,
+        "y": 200,
+        "wires": [
+            [
+                "7b2963481aa67090"
+            ]
+        ]
+    },
+    {
+        "id": "cb0e3583226656f8",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Corredor: Ocupado Mesa 1",
+        "topic": "mesa1/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 80,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "2730182e9d701bc7",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Corredor: Ocupado Mesa 2",
+        "topic": "mesa2/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 125,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "7378cb1a6c5b3eb9",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Corredor: Ocupado Mesa 3",
+        "topic": "mesa3/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 170,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "ecb5418091cd2b20",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Corredor: Ocupado Mesa 4",
+        "topic": "mesa4/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 215,
+        "wires": [
+            [
+                "f6dd44b75ef7b018"
+            ]
+        ]
+    },
+    {
+        "id": "73be3dd50c33b1fa",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 1 Ocupado (mesa1/ocupado)",
+        "topic": "mesa1/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 760,
+        "wires": [
+            [
+                "287c5350b9472614"
+            ]
+        ]
+    },
+    {
+        "id": "5a88a27dec9e2f6a",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 2 Ocupado (mesa2/ocupado)",
+        "topic": "mesa2/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 205,
+        "y": 1565,
+        "wires": [
+            [
+                "04b735162c79fb46"
+            ]
+        ]
+    },
+    {
+        "id": "9f686a5a8d4b3fd4",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 3 Ocupado (mesa3/ocupado)",
+        "topic": "mesa3/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 2260,
+        "wires": [
+            [
+                "80a86b41c128a841"
+            ]
+        ]
+    },
+    {
+        "id": "dc16e9fb6b02effb",
+        "type": "mqtt in",
+        "z": "7d297ab55ff510fd",
+        "name": "Mesa 4 Ocupado (mesa4/ocupado)",
+        "topic": "mesa4/ocupado",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "25c41dfcb7c19c80",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 2980,
+        "wires": [
+            [
+                "05715ab650b299f0"
+            ]
+        ]
+    },
+    {
+        "id": "f6dd44b75ef7b018",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Lógica Corredor (= Tomada)",
+        "func": "const TIMER_PIR_MS  = 300000;  // 30 s após último PIR\nconst TIMER_PROX_MS = 300000;  // 30 s após último mesaN/ocupado = 1\nconst TIMER_OFF_MS  =  5000;  // 5 s de hold antes de apagar o corredor\n\nconst now   = Date.now();\nconst topic = msg.topic || '';\n\n// 1. Atualiza estado da fonte que disparou a mensagem\nif (topic === 'ambiente/movimento') {\n    if (parseInt(msg.payload) === 1) {\n        context.set('last_motion_ts', now);\n    }\n} else {\n    // mesaN/ocupado — payload \"0\" ou \"1\" já fusionado pelo firmware\n    const m = topic.match(/mesa(\\d+)\\/ocupado/);\n    if (m && parseInt(msg.payload) === 1) {\n        const idx = parseInt(m[1]) - 1;\n        let last_prox = context.get('last_prox_ts') || [0, 0, 0, 0];\n        last_prox[idx] = now;\n        context.set('last_prox_ts', last_prox);\n    }\n}\n\n// 2. Avalia condições\nconst last_prox_ts   = context.get('last_prox_ts')   || [0, 0, 0, 0];\nconst last_motion_ts = context.get('last_motion_ts') || 0;\nconst last_ativo_ts  = context.get('last_ativo_ts')  || 0;\n\nconst alguma_proxima  = last_prox_ts.some(ts => (now - ts) < TIMER_PROX_MS);\nconst movimento_ativo = (now - last_motion_ts) < TIMER_PIR_MS;\nconst corredor_ativo  = alguma_proxima || movimento_ativo;\n\nif (corredor_ativo) {\n    context.set('last_ativo_ts', now);\n}\n\nconst corredor_manter = corredor_ativo ||\n                        ((now - last_ativo_ts) < TIMER_OFF_MS);\n\n// 3. Só emite se o estado mudou\nconst novo_estado  = corredor_manter ? 1 : 0;\nconst estado_atual = context.get('estado');\n\nif (estado_atual !== null && novo_estado === estado_atual) return null;\n\ncontext.set('estado', novo_estado);\nmsg.payload = String(novo_estado);\nmsg.topic   = 'ambiente/movimento';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 100,
+        "wires": [
+            [
+                "5cc62a8693efad3e"
+            ]
+        ]
+    },
+    {
+        "id": "287c5350b9472614",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Presença M1",
+        "func": "//const TIMER_MS = 30000; // Hold de 30 s após última detecção pelo firmware\nconst TIMER_MS = 300000;\nconst now = Date.now();\n\n// main.c publica 0 ou 1 em mesaN/ocupado (fusão dos dois sensores já feita no firmware)\nconst detected = (parseInt(msg.payload) === 1);\n\nif (detected) {\n    context.set('last_detected_ts', now);\n}\n\nconst last_ts = context.get('last_detected_ts') || 0;\nconst keep_on = detected || ((now - last_ts) < TIMER_MS);\n\nconst novo_estado = keep_on ? 'PRESENÇA DETECTADA' : 'AUSENTE';\n\n// Só emite quando o estado muda (evita cascata desnecessária)\nif (novo_estado === context.get('estado_anterior')) return null;\ncontext.set('estado_anterior', novo_estado);\n\nmsg.payload = novo_estado;\nmsg.cor = keep_on ? 'green' : 'red';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 780,
+        "wires": [
+            [
+                "303c8963a1903b6f"
+            ]
+        ]
+    },
+    {
+        "id": "04b735162c79fb46",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Presença M2",
+        "func": "const TIMER_MS = 300000; // Hold de 30 s após última detecção pelo firmware\nconst now = Date.now();\n\n// main.c publica 0 ou 1 em mesaN/ocupado (fusão dos dois sensores já feita no firmware)\nconst detected = (parseInt(msg.payload) === 1);\n\nif (detected) {\n    context.set('last_detected_ts', now);\n}\n\nconst last_ts = context.get('last_detected_ts') || 0;\nconst keep_on = detected || ((now - last_ts) < TIMER_MS);\n\nconst novo_estado = keep_on ? 'PRESENÇA DETECTADA' : 'AUSENTE';\n\n// Só emite quando o estado muda (evita cascata desnecessária)\nif (novo_estado === context.get('estado_anterior')) return null;\ncontext.set('estado_anterior', novo_estado);\n\nmsg.payload = novo_estado;\nmsg.cor = keep_on ? 'green' : 'red';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1580,
+        "wires": [
+            [
+                "6ab674d26f3631cc"
+            ]
+        ]
+    },
+    {
+        "id": "80a86b41c128a841",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Presença M3",
+        "func": "const TIMER_MS = 300000; // Hold de 30 s após última detecção pelo firmware\nconst now = Date.now();\n\n// main.c publica 0 ou 1 em mesaN/ocupado (fusão dos dois sensores já feita no firmware)\nconst detected = (parseInt(msg.payload) === 1);\n\nif (detected) {\n    context.set('last_detected_ts', now);\n}\n\nconst last_ts = context.get('last_detected_ts') || 0;\nconst keep_on = detected || ((now - last_ts) < TIMER_MS);\n\nconst novo_estado = keep_on ? 'PRESENÇA DETECTADA' : 'AUSENTE';\n\n// Só emite quando o estado muda (evita cascata desnecessária)\nif (novo_estado === context.get('estado_anterior')) return null;\ncontext.set('estado_anterior', novo_estado);\n\nmsg.payload = novo_estado;\nmsg.cor = keep_on ? 'green' : 'red';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 2280,
+        "wires": [
+            [
+                "37f33faf812d58c9"
+            ]
+        ]
+    },
+    {
+        "id": "05715ab650b299f0",
+        "type": "function",
+        "z": "7d297ab55ff510fd",
+        "name": "Presença M4",
+        "func": "const TIMER_MS = 300000; // Hold de 30 s após última detecção pelo firmware\nconst now = Date.now();\n\n// main.c publica 0 ou 1 em mesaN/ocupado (fusão dos dois sensores já feita no firmware)\nconst detected = (parseInt(msg.payload) === 1);\n\nif (detected) {\n    context.set('last_detected_ts', now);\n}\n\nconst last_ts = context.get('last_detected_ts') || 0;\nconst keep_on = detected || ((now - last_ts) < TIMER_MS);\n\nconst novo_estado = keep_on ? 'PRESENÇA DETECTADA' : 'AUSENTE';\n\n// Só emite quando o estado muda (evita cascata desnecessária)\nif (novo_estado === context.get('estado_anterior')) return null;\ncontext.set('estado_anterior', novo_estado);\n\nmsg.payload = novo_estado;\nmsg.cor = keep_on ? 'green' : 'red';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 3000,
+        "wires": [
+            [
+                "569f69d984aec7d3"
+            ]
+        ]
+    },
+    {
+        "id": "25c41dfcb7c19c80",
+        "type": "mqtt-broker",
+        "name": "Broker ESP32",
+        "broker": "192.168.0.101",
+        "port": "1884",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 15,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "69e58a0db25db3ad",
+        "type": "ui_group",
+        "name": "Sensor de Movimento",
+        "tab": "9839698374641f9b",
+        "order": 2,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "49574a59a6b18837",
+        "type": "ui_group",
+        "name": "Iluminação do Corredor",
+        "tab": "9839698374641f9b",
+        "order": 3,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ffd0b238a82a7cd3",
+        "type": "ui_group",
+        "name": "Mesa 1",
+        "tab": "9839698374641f9b",
+        "order": 3,
+        "disp": true,
+        "width": "4",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "6a15b546daed24d6",
+        "type": "ui_group",
+        "name": "Mesa 2",
+        "tab": "9839698374641f9b",
+        "order": 4,
+        "disp": true,
+        "width": "4",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "0396738e23a3cf3c",
+        "type": "ui_group",
+        "name": "Mesa 3",
+        "tab": "9839698374641f9b",
+        "order": 5,
+        "disp": true,
+        "width": "4",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "402e0abfce080e7f",
+        "type": "ui_group",
+        "name": "Mesa 4",
+        "tab": "9839698374641f9b",
+        "order": 6,
+        "disp": true,
+        "width": "4",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "9839698374641f9b",
+        "type": "ui_tab",
+        "name": "Ambiente",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "b2cd4885f6e0c025",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
